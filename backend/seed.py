@@ -15,7 +15,6 @@ from models import (
 
 
 def seed_demo_data():
-    """Populate SQLite with a complete, realistic Demo Café account if not already present."""
     existing = User.query.filter_by(email="demo@marketmate.ai").first()
     if existing:
         return existing

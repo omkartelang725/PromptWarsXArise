@@ -43,7 +43,6 @@ def register():
     db.session.add(business)
     db.session.flush()
 
-    # Add a starter product if provided
     starter_product = (data.get("starter_product") or "").strip()
     if starter_product:
         db.session.add(

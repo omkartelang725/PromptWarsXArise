@@ -89,7 +89,6 @@ Keep it authentic, practical, and suited for a small business in {business.locat
             "promo_text": str(ai_result["promo_text"]),
         }, "gemini"
 
-    # Context-aware smart fallback
     loc_tag = re.sub(r"[^a-zA-Z0-9]", "", business.location.split(",")[0]) or "Local"
     biz_tag = re.sub(r"[^a-zA-Z0-9]", "", business.name) or "SmallBusiness"
     prod_tag = re.sub(r"[^a-zA-Z0-9]", "", product_name) or "Special"
@@ -466,7 +465,6 @@ Performance Data:
             "suggestions": suggestions,
         }, "gemini"
 
-    # Data-driven fallback using actual numbers from SQLite!
     total_reach = sum(c.analytics.reach for c in target_list if c.analytics)
     total_clicks = sum(c.analytics.clicks for c in target_list if c.analytics)
     total_conv = sum(c.analytics.conversions for c in target_list if c.analytics)
@@ -478,7 +476,6 @@ Performance Data:
     best_c = max(target_list, key=lambda c: c.analytics.revenue if c.analytics else 0, default=None)
     best_name = best_c.title if best_c else "your top campaign"
 
-    # Inspect channel breakdown of best/target campaign if present
     weak_channel = "Facebook"
     strong_channel = "Instagram"
     if best_c and best_c.analytics and best_c.analytics.channel_breakdown_json:
