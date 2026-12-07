@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -17,7 +17,20 @@ export default function AuthModal({ forceOpen = false }) {
   const [location, setLocation] = useState('Bengaluru');
   const [starterProduct, setStarterProduct] = useState('');
 
-  if (!authModalOpen && !forceOpen) return null;
+  const isOpen = authModalOpen || forceOpen;
+
+  useEffect(() => {
+    if (!isOpen || forceOpen) return;
+    function onKeyDown(e) {
+      if (e.key === 'Escape') {
+        setAuthModalOpen(false);
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, forceOpen, setAuthModalOpen]);
+
+  if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,10 +73,16 @@ export default function AuthModal({ forceOpen = false }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+    >
       <div className="bg-ivory rounded-[6px] border border-ink shadow-hard max-w-md w-full p-6 relative max-h-[90vh] overflow-y-auto">
         {!forceOpen && (
           <button
+            type="button"
             onClick={() => setAuthModalOpen(false)}
             className="absolute top-4 right-4 text-muted hover:text-ink"
             aria-label="Close modal"
@@ -73,7 +92,7 @@ export default function AuthModal({ forceOpen = false }) {
         )}
 
         <div className="mb-4 pb-3 border-b border-rule">
-          <h2 className="font-display text-xl font-bold text-ink">
+          <h2 id="auth-modal-title" className="font-display text-xl font-bold text-ink">
             MarketMate <span className="marker-hl">AI</span>
           </h2>
           <p className="text-xs text-muted mt-0.5">Sign in or register your shop</p>
@@ -88,9 +107,11 @@ export default function AuthModal({ forceOpen = false }) {
           Load Demo Café (Indiranagar, Bengaluru) →
         </button>
 
-        <div className="grid grid-cols-2 border border-rule rounded-[4px] bg-ledger p-0.5 mb-4">
+        <div className="grid grid-cols-2 border border-rule rounded-[4px] bg-ledger p-0.5 mb-4" role="tablist">
           <button
             type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
             onClick={() => setMode('login')}
             className={`py-1.5 rounded-[3px] text-xs font-semibold transition ${
               mode === 'login' ? 'bg-ivory text-ink border border-rule' : 'text-muted'
@@ -100,6 +121,8 @@ export default function AuthModal({ forceOpen = false }) {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
             onClick={() => setMode('register')}
             className={`py-1.5 rounded-[3px] text-xs font-semibold transition ${
               mode === 'register' ? 'bg-ivory text-ink border border-rule' : 'text-muted'
@@ -113,8 +136,9 @@ export default function AuthModal({ forceOpen = false }) {
           {mode === 'register' && (
             <>
               <div>
-                <label className="label-caps mb-1">Owner Name</label>
+                <label htmlFor="auth-owner" className="label-caps mb-1">Owner Name</label>
                 <input
+                  id="auth-owner"
                   type="text"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
@@ -123,8 +147,9 @@ export default function AuthModal({ forceOpen = false }) {
                 />
               </div>
               <div>
-                <label className="label-caps mb-1">Shop / Business Name *</label>
+                <label htmlFor="auth-biz" className="label-caps mb-1">Shop / Business Name *</label>
                 <input
+                  id="auth-biz"
                   type="text"
                   required
                   value={businessName}
@@ -135,8 +160,9 @@ export default function AuthModal({ forceOpen = false }) {
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="label-caps mb-1">Category</label>
+                  <label htmlFor="auth-type" className="label-caps mb-1">Category</label>
                   <select
+                    id="auth-type"
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
                     className="input-field"
@@ -150,8 +176,9 @@ export default function AuthModal({ forceOpen = false }) {
                   </select>
                 </div>
                 <div>
-                  <label className="label-caps mb-1">Area / City</label>
+                  <label htmlFor="auth-loc" className="label-caps mb-1">Area / City</label>
                   <input
+                    id="auth-loc"
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
@@ -161,8 +188,9 @@ export default function AuthModal({ forceOpen = false }) {
                 </div>
               </div>
               <div>
-                <label className="label-caps mb-1">First Product (optional)</label>
+                <label htmlFor="auth-starter" className="label-caps mb-1">First Product (optional)</label>
                 <input
+                  id="auth-starter"
                   type="text"
                   value={starterProduct}
                   onChange={(e) => setStarterProduct(e.target.value)}
@@ -174,8 +202,9 @@ export default function AuthModal({ forceOpen = false }) {
           )}
 
           <div>
-            <label className="label-caps mb-1">Email *</label>
+            <label htmlFor="auth-email" className="label-caps mb-1">Email *</label>
             <input
+              id="auth-email"
               type="email"
               required
               value={email}
@@ -185,13 +214,15 @@ export default function AuthModal({ forceOpen = false }) {
             />
           </div>
           <div>
-            <label className="label-caps mb-1">Password *</label>
+            <label htmlFor="auth-password" className="label-caps mb-1">Password *</label>
             <input
+              id="auth-password"
               type="password"
               required
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === 'login' ? 'demo123' : 'Create password'}
+              placeholder={mode === 'login' ? 'demo123' : 'Min 6 characters'}
               className="input-field"
             />
           </div>

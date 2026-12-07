@@ -131,9 +131,10 @@ export default function CampaignsPage() {
         className="card-surface p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end"
       >
         <div className="md:col-span-3">
-          <label className="label-caps mb-1">Featured Item</label>
+          <label htmlFor="camp-product" className="label-caps mb-1">Featured Item</label>
           {products.length > 0 ? (
             <select
+              id="camp-product"
               value={productName}
               onChange={(e) => setProductName(e.target.value)}
               className="input-field"
@@ -146,6 +147,7 @@ export default function CampaignsPage() {
             </select>
           ) : (
             <input
+              id="camp-product"
               type="text"
               value={productName}
               onChange={(e) => setProductName(e.target.value)}
@@ -156,8 +158,9 @@ export default function CampaignsPage() {
         </div>
 
         <div className="md:col-span-4">
-          <label className="label-caps mb-1">Target Crowd</label>
+          <label htmlFor="camp-audience" className="label-caps mb-1">Target Crowd</label>
           <input
+            id="camp-audience"
             type="text"
             value={audience}
             onChange={(e) => setAudience(e.target.value)}
@@ -167,8 +170,9 @@ export default function CampaignsPage() {
         </div>
 
         <div className="md:col-span-3">
-          <label className="label-caps mb-1">Campaign Type</label>
+          <label htmlFor="camp-type" className="label-caps mb-1">Campaign Type</label>
           <select
+            id="camp-type"
             value={campaignType}
             onChange={(e) => setCampaignType(e.target.value)}
             className="input-field"

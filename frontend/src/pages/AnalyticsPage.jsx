@@ -215,7 +215,7 @@ export default function AnalyticsPage() {
               </span>
             </div>
           </div>
-          <div className="h-64 w-full">
+          <div className="h-64 w-full" role="img" aria-label="Weekly reach and revenue line chart">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.daily_trend || []}>
                 <CartesianGrid strokeDasharray="2 4" stroke="#D9D0C1" vertical={false} />
@@ -242,7 +242,7 @@ export default function AnalyticsPage() {
             <h3 className="font-display text-lg font-bold text-ink">Channel Split</h3>
             <p className="text-xs text-muted mb-2">Where clicks are coming from</p>
           </div>
-          <div className="h-56 w-full">
+          <div className="h-56 w-full" role="img" aria-label="Channel click contribution pie chart">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -285,7 +285,7 @@ export default function AnalyticsPage() {
               </span>
             </div>
           </div>
-          <div className="h-64 w-full">
+          <div className="h-64 w-full" role="img" aria-label="Campaign clicks and conversions bar chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={barData} barGap={4}>
                 <CartesianGrid strokeDasharray="2 4" stroke="#D9D0C1" vertical={false} />
@@ -313,8 +313,9 @@ export default function AnalyticsPage() {
           </div>
 
           <div>
-            <label className="label-caps mb-1">Campaign</label>
+            <label htmlFor="ana-campaign" className="label-caps mb-1">Campaign</label>
             <select
+              id="ana-campaign"
               value={selectedCampaignId}
               onChange={(e) => handleSelectCampaign(e.target.value)}
               className="input-field"
@@ -329,8 +330,9 @@ export default function AnalyticsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label-caps mb-1">Reach</label>
+              <label htmlFor="ana-reach" className="label-caps mb-1">Reach</label>
               <input
+                id="ana-reach"
                 type="number"
                 min="0"
                 value={metricsForm.reach}
@@ -339,8 +341,9 @@ export default function AnalyticsPage() {
               />
             </div>
             <div>
-              <label className="label-caps mb-1">Clicks</label>
+              <label htmlFor="ana-clicks" className="label-caps mb-1">Clicks</label>
               <input
+                id="ana-clicks"
                 type="number"
                 min="0"
                 value={metricsForm.clicks}
@@ -349,8 +352,9 @@ export default function AnalyticsPage() {
               />
             </div>
             <div>
-              <label className="label-caps mb-1">Engagement</label>
+              <label htmlFor="ana-engagement" className="label-caps mb-1">Engagement</label>
               <input
+                id="ana-engagement"
                 type="number"
                 min="0"
                 value={metricsForm.engagement}
@@ -359,8 +363,9 @@ export default function AnalyticsPage() {
               />
             </div>
             <div>
-              <label className="label-caps mb-1">Conversions</label>
+              <label htmlFor="ana-conversions" className="label-caps mb-1">Conversions</label>
               <input
+                id="ana-conversions"
                 type="number"
                 min="0"
                 value={metricsForm.conversions}
@@ -371,8 +376,9 @@ export default function AnalyticsPage() {
           </div>
 
           <div>
-            <label className="label-caps mb-1">Revenue (₹)</label>
+            <label htmlFor="ana-revenue" className="label-caps mb-1">Revenue (₹)</label>
             <input
+              id="ana-revenue"
               type="number"
               min="0"
               step="10"

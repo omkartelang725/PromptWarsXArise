@@ -6,7 +6,11 @@ export default function ToastContainer() {
   const { toasts, removeToast } = useToast();
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+    >
       {toasts.map((t) => {
         const isError = t.type === 'error';
         return (
@@ -22,6 +26,7 @@ export default function ToastContainer() {
               className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
                 isError ? 'bg-[#991B1B]' : 'bg-forest'
               }`}
+              aria-hidden="true"
             />
             <p className="text-sm font-medium flex-1">{t.message}</p>
             <button

@@ -105,9 +105,10 @@ export default function ContentPage() {
         <div className="lg:col-span-4 space-y-5">
           <div className="card-surface p-5 space-y-4">
             <div>
-              <label className="label-caps mb-1">Product / Service</label>
+              <label htmlFor="content-product" className="label-caps mb-1">Product / Service</label>
               {products.length > 0 ? (
                 <select
+                  id="content-product"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   className="input-field"
@@ -120,6 +121,7 @@ export default function ContentPage() {
                 </select>
               ) : (
                 <input
+                  id="content-product"
                   type="text"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
@@ -150,8 +152,9 @@ export default function ContentPage() {
             </div>
 
             <div>
-              <label className="label-caps mb-1">Voice Tone</label>
+              <label htmlFor="content-tone" className="label-caps mb-1">Voice Tone</label>
               <select
+                id="content-tone"
                 value={tone}
                 onChange={(e) => setTone(e.target.value)}
                 className="input-field"

@@ -120,8 +120,9 @@ export default function ProfilePage() {
           </h3>
 
           <div>
-            <label className="label-caps mb-1">Owner Name</label>
+            <label htmlFor="prof-owner" className="label-caps mb-1">Owner Name</label>
             <input
+              id="prof-owner"
               type="text"
               value={form.owner_name}
               onChange={(e) => setForm({ ...form, owner_name: e.target.value })}
@@ -130,8 +131,9 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label className="label-caps mb-1">Business Name</label>
+            <label htmlFor="prof-name" className="label-caps mb-1">Business Name</label>
             <input
+              id="prof-name"
               type="text"
               required
               value={form.name}
@@ -142,8 +144,9 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="label-caps mb-1">Shop Type</label>
+              <label htmlFor="prof-type" className="label-caps mb-1">Shop Type</label>
               <select
+                id="prof-type"
                 value={form.business_type}
                 onChange={(e) => setForm({ ...form, business_type: e.target.value })}
                 className="input-field"
@@ -158,8 +161,9 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label className="label-caps mb-1">Brand Tone</label>
+              <label htmlFor="prof-tone" className="label-caps mb-1">Brand Tone</label>
               <select
+                id="prof-tone"
                 value={form.brand_tone}
                 onChange={(e) => setForm({ ...form, brand_tone: e.target.value })}
                 className="input-field"
@@ -173,8 +177,9 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label className="label-caps mb-1">Street / Area / City</label>
+            <label htmlFor="prof-loc" className="label-caps mb-1">Street / Area / City</label>
             <input
+              id="prof-loc"
               type="text"
               required
               value={form.location}
@@ -185,8 +190,9 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label className="label-caps mb-1">Who Usually Buys From You</label>
+            <label htmlFor="prof-aud" className="label-caps mb-1">Who Usually Buys From You</label>
             <textarea
+              id="prof-aud"
               rows={3}
               value={form.target_audience}
               onChange={(e) => setForm({ ...form, target_audience: e.target.value })}
@@ -212,8 +218,9 @@ export default function ProfilePage() {
             className="p-4 border-b border-rule bg-paper/60 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
           >
             <div className="sm:col-span-4">
-              <label className="label-caps mb-1">Item Name *</label>
+              <label htmlFor="prod-new-name" className="label-caps mb-1">Item Name *</label>
               <input
+                id="prod-new-name"
                 type="text"
                 required
                 value={newProduct.name}
@@ -223,8 +230,9 @@ export default function ProfilePage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="label-caps mb-1">Price (₹) *</label>
+              <label htmlFor="prod-new-price" className="label-caps mb-1">Price (₹) *</label>
               <input
+                id="prod-new-price"
                 type="number"
                 required
                 min="0"
@@ -236,8 +244,9 @@ export default function ProfilePage() {
               />
             </div>
             <div className="sm:col-span-4">
-              <label className="label-caps mb-1">Short Note</label>
+              <label htmlFor="prod-new-desc" className="label-caps mb-1">Short Note</label>
               <input
+                id="prod-new-desc"
                 type="text"
                 value={newProduct.description}
                 onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}

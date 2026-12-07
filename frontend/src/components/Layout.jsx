@@ -30,8 +30,17 @@ export default function Layout({ activePage, onSelectPage, children }) {
         setMenuOpen(false);
       }
     }
+    function handleKey(e) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   const isSignedIn = Boolean(user && business);
@@ -74,6 +83,8 @@ export default function Layout({ activePage, onSelectPage, children }) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="flex items-center gap-2.5 rounded-[6px] border border-rule bg-ivory px-2.5 py-1.5 hover:border-ink transition-colors"
                 aria-label="Open account menu"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
               >
                 <span className="w-8 h-8 rounded-full border border-ink bg-turmeric-soft text-ink font-display font-bold text-xs flex items-center justify-center shrink-0">
                   {initials}
@@ -89,13 +100,17 @@ export default function Layout({ activePage, onSelectPage, children }) {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-52 rounded-[6px] border border-ink bg-ivory shadow-hard py-1.5 z-30">
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-52 rounded-[6px] border border-ink bg-ivory shadow-hard py-1.5 z-30"
+                >
                   <div className="px-3.5 py-2 border-b border-rule">
                     <p className="text-xs font-bold text-ink truncate">{business.name}</p>
                     <p className="text-[11px] text-muted truncate">{user.email}</p>
                   </div>
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={() => {
                       setMenuOpen(false);
                       onSelectPage('profile');
@@ -106,6 +121,7 @@ export default function Layout({ activePage, onSelectPage, children }) {
                   </button>
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={() => {
                       setMenuOpen(false);
                       setAuthModalOpen(true);
@@ -116,6 +132,7 @@ export default function Layout({ activePage, onSelectPage, children }) {
                   </button>
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={() => {
                       setMenuOpen(false);
                       logout();

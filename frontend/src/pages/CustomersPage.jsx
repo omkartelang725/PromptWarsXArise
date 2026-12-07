@@ -87,7 +87,7 @@ export default function CustomersPage() {
                 Segment Distribution
               </h3>
             </div>
-            <div className="h-72 w-full my-2">
+            <div className="h-72 w-full my-2" role="img" aria-label="Customer segment distribution pie chart">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie

@@ -178,8 +178,17 @@ export default function DashboardPage({ onNavigate }) {
                   {campaigns.map((c) => (
                     <tr
                       key={c.id}
+                      tabIndex={0}
+                      role="link"
+                      aria-label={`Open campaign ${c.title}`}
                       onClick={() => onNavigate('campaigns')}
-                      className="hover:bg-paper/70 cursor-pointer transition-colors"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onNavigate('campaigns');
+                        }
+                      }}
+                      className="hover:bg-paper/70 focus:bg-paper/70 focus:outline-none cursor-pointer transition-colors"
                     >
                       <td className="py-3 px-5">
                         <div className="font-semibold text-ink">{c.title}</div>
