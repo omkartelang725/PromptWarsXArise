@@ -3,6 +3,7 @@ from flask import Blueprint, request, jsonify, g
 from extensions import db
 from models import GeneratedContent
 from routes.auth_utils import require_auth
+from routes.rate_limit import rate_limit
 from services.ai_service import generate_content
 
 content_bp = Blueprint("content", __name__, url_prefix="/api/content")
@@ -19,12 +20,17 @@ def list_content():
 
 @content_bp.post("/generate")
 @require_auth
+@rate_limit(max_calls=30, window_seconds=60)
 def create_content():
     data = request.get_json(silent=True) or {}
     product_name = (data.get("product_name") or "").strip()
     platform = (data.get("platform") or "Instagram").strip()
     tone = (data.get("tone") or g.current_business.brand_tone).strip()
-    variation_seed = int(data.get("variation_seed") or 0)
+
+    try:
+        variation_seed = int(data.get("variation_seed") or 0)
+    except (ValueError, TypeError):
+        return jsonify({"error": "variation_seed must be an integer."}), 400
 
     if not product_name:
         if g.current_business.products:

@@ -1,6 +1,7 @@
 from functools import wraps
 from flask import request, jsonify, current_app, g
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
+from extensions import db
 from models import User, Business
 
 
@@ -30,7 +31,7 @@ def require_auth(fn):
         if token:
             user_id = verify_token(token)
             if user_id:
-                user = User.query.get(user_id)
+                user = db.session.get(User, user_id)
 
         if not user:
             return jsonify({"error": "Authentication required. Please log in."}), 401

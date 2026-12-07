@@ -1,24 +1,46 @@
 import json
 from flask import Blueprint, request, jsonify, g
+from sqlalchemy.orm import joinedload
 from extensions import db
 from models import Campaign, CampaignAnalytics
 from routes.auth_utils import require_auth
+from routes.rate_limit import rate_limit
 from services.ai_service import suggest_campaign
 
 campaigns_bp = Blueprint("campaigns", __name__, url_prefix="/api/campaigns")
 
 
+def _normalize_plan(plan):
+    if not isinstance(plan, list):
+        return None
+    normalized = []
+    for idx, step in enumerate(plan[:14], start=1):
+        if not isinstance(step, dict):
+            return None
+        normalized.append({
+            "day": int(step.get("day", idx)),
+            "channel": str(step.get("channel", "Instagram")).strip() or "Instagram",
+            "post_idea": str(step.get("post_idea", "")).strip(),
+            "timing": str(step.get("timing", "6:00 PM")).strip() or "6:00 PM",
+        })
+    return normalized
+
+
 @campaigns_bp.get("")
 @require_auth
 def list_campaigns():
-    campaigns = Campaign.query.filter_by(
-        business_id=g.current_business.id
-    ).order_by(Campaign.created_at.desc()).all()
+    campaigns = (
+        Campaign.query.options(joinedload(Campaign.analytics))
+        .filter_by(business_id=g.current_business.id)
+        .order_by(Campaign.created_at.desc())
+        .all()
+    )
     return jsonify({"campaigns": [c.to_dict() for c in campaigns]})
 
 
 @campaigns_bp.post("/suggest")
 @require_auth
+@rate_limit(max_calls=25, window_seconds=60)
 def suggest():
     data = request.get_json(silent=True) or {}
     product_name = (data.get("product_name") or "").strip()
@@ -60,10 +82,19 @@ def save_campaign():
     campaign_type = (data.get("campaign_type") or "launch").strip()
     summary = (data.get("summary") or "").strip()
     status = (data.get("status") or "Active").strip()
-    plan = data.get("plan") or []
+
+    if status not in ("Active", "Draft", "Completed"):
+        status = "Active"
 
     if not title or not product_name:
         return jsonify({"error": "Campaign title and product name are required."}), 400
+
+    try:
+        plan = _normalize_plan(data.get("plan") if "plan" in data else [])
+    except (ValueError, TypeError):
+        plan = None
+    if plan is None:
+        return jsonify({"error": "Campaign plan must be a list of daily steps."}), 400
 
     campaign = Campaign(
         business_id=g.current_business.id,
@@ -113,8 +144,14 @@ def update_campaign(campaign_id):
         campaign.status = data["status"]
     if "title" in data and data["title"].strip():
         campaign.title = data["title"].strip()
-    if "plan" in data and isinstance(data["plan"], list):
-        campaign.plan_json = json.dumps(data["plan"])
+    if "plan" in data:
+        try:
+            plan = _normalize_plan(data["plan"])
+        except (ValueError, TypeError):
+            plan = None
+        if plan is None:
+            return jsonify({"error": "Campaign plan must be a list of daily steps."}), 400
+        campaign.plan_json = json.dumps(plan)
 
     db.session.commit()
     return jsonify({"campaign": campaign.to_dict()})

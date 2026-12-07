@@ -1,4 +1,5 @@
 import json
+from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 from extensions import db
 from models import (
@@ -360,5 +361,9 @@ def seed_demo_data():
         ai_mode="smart_fallback",
     )
     db.session.add(report)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return User.query.filter_by(email="demo@marketmate.ai").first()
     return user

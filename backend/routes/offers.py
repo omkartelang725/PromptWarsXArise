@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify, g
 from extensions import db
 from models import Offer, CustomerSegment
 from routes.auth_utils import require_auth
+from routes.rate_limit import rate_limit
 from services.ai_service import generate_offers
 
 offers_bp = Blueprint("offers", __name__, url_prefix="/api/offers")
@@ -18,6 +19,7 @@ def list_offers():
 
 @offers_bp.post("/generate")
 @require_auth
+@rate_limit(max_calls=20, window_seconds=60)
 def regenerate_offers():
     segments = CustomerSegment.query.filter_by(business_id=g.current_business.id).all()
     result, ai_mode = generate_offers(g.current_business, segments)

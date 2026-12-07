@@ -20,7 +20,7 @@ def _call_gemini(prompt: str, required_keys=None):
     if not api_key:
         return None
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -32,22 +32,29 @@ def _call_gemini(prompt: str, required_keys=None):
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=18) as resp:
             if resp.status != 200:
+                current_app.logger.warning("Gemini returned HTTP %s; falling back", resp.status)
                 return None
             data = json.loads(resp.read().decode("utf-8"))
         candidates = data.get("candidates", [])
         if not candidates:
+            current_app.logger.warning("Gemini returned no candidates; falling back")
             return None
         text = candidates[0]["content"]["parts"][0]["text"]
         parsed = _extract_json(text)
         if required_keys and not all(k in parsed for k in required_keys):
+            current_app.logger.warning("Gemini JSON missing expected keys; falling back")
             return None
         return parsed
-    except Exception:
+    except (urllib.error.URLError, json.JSONDecodeError, KeyError, IndexError, TimeoutError, ValueError) as exc:
+        current_app.logger.warning("Gemini call failed (%s); using smart fallback", exc)
         return None
 
 

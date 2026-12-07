@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, g
 from extensions import db
 from models import CustomerSegment
 from routes.auth_utils import require_auth
+from routes.rate_limit import rate_limit
 from services.ai_service import generate_segments
 
 segments_bp = Blueprint("segments", __name__, url_prefix="/api/segments")
@@ -19,6 +20,7 @@ def list_segments():
 
 @segments_bp.post("/generate")
 @require_auth
+@rate_limit(max_calls=20, window_seconds=60)
 def regenerate_segments():
     result, ai_mode = generate_segments(g.current_business)
 

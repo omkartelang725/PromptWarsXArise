@@ -1,14 +1,17 @@
-from flask import Blueprint, request, jsonify
+import re
+from flask import Blueprint, request, jsonify, g
 from werkzeug.security import generate_password_hash, check_password_hash
 from extensions import db
 from models import User, Business, Product
 from routes.auth_utils import create_token, require_auth
-from flask import g
+from routes.rate_limit import rate_limit
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 @auth_bp.post("/register")
+@rate_limit(max_calls=15, window_seconds=60)
 def register():
     data = request.get_json(silent=True) or {}
     email = (data.get("email") or "").strip().lower()
@@ -20,9 +23,21 @@ def register():
 
     if not email or not password or not business_name:
         return jsonify({"error": "Email, password, and business name are required."}), 400
+    if not EMAIL_RE.match(email):
+        return jsonify({"error": "Please enter a valid email address."}), 400
+    if len(password) < 6:
+        return jsonify({"error": "Password must be at least 6 characters."}), 400
 
     if User.query.filter_by(email=email).first():
         return jsonify({"error": "An account with this email already exists."}), 409
+
+    starter_product = (data.get("starter_product") or "").strip()
+    starter_price = 199.0
+    if starter_product and "starter_price" in data and data.get("starter_price") not in (None, ""):
+        try:
+            starter_price = max(0.0, float(data.get("starter_price")))
+        except (ValueError, TypeError):
+            return jsonify({"error": "Starter price must be a valid number."}), 400
 
     user = User(
         email=email,
@@ -43,13 +58,12 @@ def register():
     db.session.add(business)
     db.session.flush()
 
-    starter_product = (data.get("starter_product") or "").strip()
     if starter_product:
         db.session.add(
             Product(
                 business_id=business.id,
                 name=starter_product,
-                price=float(data.get("starter_price") or 199),
+                price=starter_price,
                 description="Signature offering",
             )
         )
@@ -65,6 +79,7 @@ def register():
 
 
 @auth_bp.post("/login")
+@rate_limit(max_calls=20, window_seconds=60)
 def login():
     data = request.get_json(silent=True) or {}
     email = (data.get("email") or "").strip().lower()
@@ -84,6 +99,7 @@ def login():
 
 
 @auth_bp.post("/demo")
+@rate_limit(max_calls=30, window_seconds=60)
 def demo_login():
     user = User.query.filter_by(email="demo@marketmate.ai").first()
     if not user:

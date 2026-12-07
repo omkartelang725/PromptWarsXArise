@@ -1,8 +1,10 @@
 import json
 from flask import Blueprint, request, jsonify, g
+from sqlalchemy.orm import joinedload
 from extensions import db
 from models import Campaign, CampaignAnalytics, ImprovementReport
 from routes.auth_utils import require_auth
+from routes.rate_limit import rate_limit
 from services.ai_service import generate_improvement_insights
 
 analytics_bp = Blueprint("analytics", __name__, url_prefix="/api/analytics")
@@ -11,9 +13,12 @@ analytics_bp = Blueprint("analytics", __name__, url_prefix="/api/analytics")
 @analytics_bp.get("")
 @require_auth
 def get_analytics():
-    campaigns = Campaign.query.filter_by(
-        business_id=g.current_business.id
-    ).order_by(Campaign.created_at.desc()).all()
+    campaigns = (
+        Campaign.query.options(joinedload(Campaign.analytics))
+        .filter_by(business_id=g.current_business.id)
+        .order_by(Campaign.created_at.desc())
+        .all()
+    )
 
     items = []
     totals = {
@@ -137,13 +142,22 @@ def get_insights():
 
 @analytics_bp.post("/insights")
 @require_auth
+@rate_limit(max_calls=25, window_seconds=60)
 def create_insights():
     data = request.get_json(silent=True) or {}
     campaign_id = data.get("campaign_id")
-    campaigns = Campaign.query.filter_by(business_id=g.current_business.id).all()
+    campaigns = (
+        Campaign.query.options(joinedload(Campaign.analytics))
+        .filter_by(business_id=g.current_business.id)
+        .all()
+    )
     selected = None
-    if campaign_id:
-        selected = next((c for c in campaigns if c.id == int(campaign_id)), None)
+    if campaign_id is not None and campaign_id != "":
+        try:
+            cid = int(campaign_id)
+        except (ValueError, TypeError):
+            return jsonify({"error": "campaign_id must be an integer."}), 400
+        selected = next((c for c in campaigns if c.id == cid), None)
         if not selected:
             return jsonify({"error": "Campaign not found."}), 404
 
