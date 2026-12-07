@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
-export default function AuthModal({ forceOpen = false }) {
+export default function AuthModal() {
   const { authModalOpen, setAuthModalOpen, login, register, loginDemo } = useAuth();
   const { addToast } = useToast();
   const [mode, setMode] = useState('login');
@@ -17,10 +17,8 @@ export default function AuthModal({ forceOpen = false }) {
   const [location, setLocation] = useState('Bengaluru');
   const [starterProduct, setStarterProduct] = useState('');
 
-  const isOpen = authModalOpen || forceOpen;
-
   useEffect(() => {
-    if (!isOpen || forceOpen) return;
+    if (!authModalOpen) return;
     function onKeyDown(e) {
       if (e.key === 'Escape') {
         setAuthModalOpen(false);
@@ -28,9 +26,9 @@ export default function AuthModal({ forceOpen = false }) {
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, forceOpen, setAuthModalOpen]);
+  }, [authModalOpen, setAuthModalOpen]);
 
-  if (!isOpen) return null;
+  if (!authModalOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -78,18 +76,19 @@ export default function AuthModal({ forceOpen = false }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setAuthModalOpen(false);
+      }}
     >
       <div className="bg-ivory rounded-[6px] border border-ink shadow-hard max-w-md w-full p-6 relative max-h-[90vh] overflow-y-auto">
-        {!forceOpen && (
-          <button
-            type="button"
-            onClick={() => setAuthModalOpen(false)}
-            className="absolute top-4 right-4 text-muted hover:text-ink"
-            aria-label="Close modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setAuthModalOpen(false)}
+          className="absolute top-4 right-4 text-muted hover:text-ink"
+          aria-label="Close modal"
+        >
+          <X className="w-5 h-5" />
+        </button>
 
         <div className="mb-4 pb-3 border-b border-rule">
           <h2 id="auth-modal-title" className="font-display text-xl font-bold text-ink">

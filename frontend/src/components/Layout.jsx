@@ -14,7 +14,7 @@ export default function Layout({ activePage, onSelectPage, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
-  const { user, business, setAuthModalOpen, logout } = useAuth();
+  const { user, business, setAuthModalOpen, logout, loginDemo } = useAuth();
 
   const currentNav = NAV_ITEMS.find((n) => n.id === activePage) || NAV_ITEMS[0];
   const todayLabel = new Date().toLocaleDateString('en-IN', {
@@ -155,6 +155,29 @@ export default function Layout({ activePage, onSelectPage, children }) {
         </header>
 
         <main className="flex-1 px-4 sm:px-8 py-6 max-w-6xl w-full page-enter">
+          {!isSignedIn && (
+            <div className="mb-5 rounded-[6px] border border-turmeric bg-turmeric-soft px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm font-medium text-ink">
+                No shop session active right now. Load the seeded Demo Café or sign in to save your work.
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => loginDemo().catch(() => setAuthModalOpen(true))}
+                  className="btn-primary text-xs py-1.5"
+                >
+                  Load Demo Café
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="btn-secondary text-xs py-1.5"
+                >
+                  Login / Register
+                </button>
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

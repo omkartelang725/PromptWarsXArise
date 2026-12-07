@@ -87,7 +87,7 @@ function AppShell() {
           {renderPage()}
         </Suspense>
       </Layout>
-      <AuthModal forceOpen={!business} />
+      <AuthModal />
       <ToastContainer />
     </>
   );

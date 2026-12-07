@@ -69,7 +69,11 @@ export default function AnalyticsPage() {
   };
 
   useEffect(() => {
-    if (business) loadAll();
+    if (business) {
+      loadAll();
+    } else {
+      setLoading(false);
+    }
   }, [business?.id]);
 
   const handleSelectCampaign = (cid) => {

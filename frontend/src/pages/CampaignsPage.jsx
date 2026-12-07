@@ -53,7 +53,11 @@ export default function CampaignsPage() {
   };
 
   useEffect(() => {
-    if (business) fetchCampaigns();
+    if (business) {
+      fetchCampaigns();
+    } else {
+      setLoadingList(false);
+    }
   }, [business?.id]);
 
   const handleSuggest = async (e) => {

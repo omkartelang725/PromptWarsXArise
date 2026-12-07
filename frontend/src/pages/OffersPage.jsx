@@ -17,7 +17,10 @@ export default function OffersPage() {
   useEffect(() => {
     let mounted = true;
     async function load() {
-      if (!business) return;
+      if (!business) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       try {
         const res = await api.get('/offers');

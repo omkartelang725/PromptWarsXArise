@@ -14,7 +14,10 @@ export default function DashboardPage({ onNavigate }) {
   useEffect(() => {
     let mounted = true;
     async function load() {
-      if (!business) return;
+      if (!business) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       try {
         const [aRes, cRes, sRes, iRes] = await Promise.all([
