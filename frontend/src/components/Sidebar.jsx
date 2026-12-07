@@ -63,7 +63,7 @@ export default function Sidebar({ activePage, onSelectPage, mobileOpen, onCloseM
         </div>
 
         <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-          {NAV_ITEMS.map((item, index) => {
+          {NAV_ITEMS.map((item) => {
             const isActive = activePage === item.id;
             return (
               <button
@@ -72,16 +72,13 @@ export default function Sidebar({ activePage, onSelectPage, mobileOpen, onCloseM
                   onSelectPage(item.id);
                   onCloseMobile();
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-[4px] text-sm transition-colors text-left border-l-2 ${
+                className={`w-full flex items-center px-3 py-2.5 rounded-[4px] text-sm transition-colors text-left border-l-2 ${
                   isActive
                     ? 'border-forest bg-ledger font-bold text-ink'
                     : 'border-transparent font-medium text-muted hover:text-ink hover:bg-paper'
                 }`}
               >
                 <span>{item.label}</span>
-                <span className="font-mono text-[10px] text-muted/70">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
               </button>
             );
           })}
