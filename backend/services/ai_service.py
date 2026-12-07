@@ -121,25 +121,25 @@ Keep it authentic, practical, and suited for a small business in {business.locat
 
     if platform == "WhatsApp":
         captions = [
-            f"Hey neighbor! 👋 {base_captions[0]} Reply *ORDER* to reserve yours now!",
-            f"✨ Today's Special at {business.name}: *{product_name}*! {base_captions[1]} Tap to visit or order for quick pickup.",
-            f"⏰ Quick heads-up from {business.name} ({business.location}): {base_captions[2]} Show this message at the counter!",
+            f"Hi neighbor, {base_captions[0]} Reply ORDER and we will keep it ready for pickup.",
+            f"Fresh at {business.name}: {product_name}. {base_captions[1]} Message us to reserve yours.",
+            f"Quick update from {business.name} ({business.location}): {base_captions[2]} Show this message at the counter.",
         ]
-        promo_text = f"Hi! Craving {product_name}? Visit {business.name} in {business.location} today or reply to this message for priority pickup + a surprise add-on!"
+        promo_text = f"Craving {product_name}? Visit {business.name} in {business.location} today or reply here for priority pickup."
     elif platform == "Facebook":
         captions = [
-            f"{base_captions[0]}\n\n📍 Find us in {business.location}\n💬 Tell us in the comments who you're bringing along!",
-            f"Local favorite alert! 🌟 {base_captions[1]} Share this post with a friend in {business.location}!",
-            f"{base_captions[2]} Open today and ready to serve our wonderful community.",
+            f"{base_captions[0]}\n\nFind us at {business.location}. Tell us in the comments who you are bringing along.",
+            f"Local favorite on our counter today: {product_name}. {base_captions[1]}",
+            f"{base_captions[2]} Open today and ready to serve our neighborhood.",
         ]
-        promo_text = f"Visit {business.name} in {business.location} this week for our featured {product_name}. Mention this Facebook post at checkout for a complimentary loyalty stamp!"
-    else:  # Instagram
+        promo_text = f"Visit {business.name} in {business.location} this week for {product_name}. Mention this post at checkout for a loyalty stamp."
+    else:
         captions = [
-            f"{base_captions[0]} ✨\nTag someone who needs {product_name} today! 👇",
-            f"POV: You just stepped into {business.name} and ordered {product_name}. 😍 {base_captions[1]}",
-            f"Small business, big heart, unforgettable {product_name}. 💛 {base_captions[2]}",
+            f"{base_captions[0]}\nTag someone who needs {product_name} today.",
+            f"Fresh batch of {product_name} just hit the counter at {business.name}. {base_captions[1]}",
+            f"Small shop, fresh ingredients, unforgettable {product_name}. {base_captions[2]}",
         ]
-        promo_text = f"Tap the link in bio or walk into {business.name} ({business.location}) today—ask for {product_name} and mention 'INSTA10' for 10% off!"
+        promo_text = f"Walk into {business.name} ({business.location}) today—ask for {product_name} and mention LOCAL10 for 10% off."
 
     hashtags = [
         f"#{biz_tag}",
