@@ -1,15 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import {
-  TrendingUp,
-  MousePointerClick,
-  ShoppingBag,
-  IndianRupee,
-  Sparkles,
-  CalendarDays,
-  ArrowRight,
-  Users,
-  Lightbulb,
-} from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -41,7 +30,7 @@ export default function DashboardPage({ onNavigate }) {
           setInsights(iRes.report || null);
         }
       } catch {
-        // Handled cleanly by empty defaults
+        setAnalytics(null);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -52,224 +41,223 @@ export default function DashboardPage({ onNavigate }) {
     };
   }, [business?.id]);
 
-  if (loading) return <LoadingSpinner label="Loading your marketing command center..." />;
+  if (loading) return <LoadingSpinner label="Opening shop ledger..." />;
 
   const summary = analytics?.summary || {
     reach: 0,
     clicks: 0,
     conversions: 0,
     revenue: 0,
+    ctr: 0,
     engagement_rate: 0,
   };
 
-  const kpis = [
-    {
-      label: 'Total Reach',
-      value: summary.reach.toLocaleString('en-IN'),
-      sub: `${summary.engagement_rate}% avg engagement`,
-      icon: TrendingUp,
-      color: 'bg-indigo-50 text-indigo-600',
-    },
-    {
-      label: 'Total Clicks',
-      value: summary.clicks.toLocaleString('en-IN'),
-      sub: `${summary.ctr || 0}% click-through rate`,
-      icon: MousePointerClick,
-      color: 'bg-sky-50 text-sky-600',
-    },
-    {
-      label: 'Conversions',
-      value: summary.conversions.toLocaleString('en-IN'),
-      sub: `${campaigns.length} saved campaigns`,
-      icon: ShoppingBag,
-      color: 'bg-emerald-50 text-emerald-600',
-    },
-    {
-      label: 'Campaign Revenue',
-      value: `₹${Math.round(summary.revenue).toLocaleString('en-IN')}`,
-      sub: 'Tracked local sales',
-      icon: IndianRupee,
-      color: 'bg-amber-50 text-amber-600',
-    },
-  ];
-
   return (
     <div className="space-y-6">
-      {/* Hero Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 p-6 sm:p-8 text-white shadow-lg">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> AI Marketing Studio
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-rule">
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            {business?.name}&apos;s <span className="marker-hl">weekly</span> pulse
+          </h2>
+          <p className="text-sm text-muted mt-1">
+            {business?.business_type} in {business?.location} · {business?.products?.length || 0} menu items · Tone: {business?.brand_tone}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <button onClick={() => onNavigate('content')} className="btn-primary">
+            Write a Post
+          </button>
+          <button onClick={() => onNavigate('campaigns')} className="btn-secondary">
+            Plan 7 Days
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 card-surface p-6 flex flex-col justify-between">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span className="label-caps">Tracked Campaign Revenue</span>
+              <p className="font-display text-4xl sm:text-5xl font-bold text-ink mt-1 font-mono tracking-tight">
+                ₹{Math.round(summary.revenue).toLocaleString('en-IN')}
+              </p>
+            </div>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-[4px] bg-forest-soft text-forest border border-forest/20">
+              {campaigns.length} campaigns tracked
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Welcome back, {business?.name}!
-            </h2>
-            <p className="text-indigo-100 text-sm sm:text-base mt-1.5 max-w-2xl">
-              {business?.business_type} in {business?.location} • {business?.products?.length || 0} products configured • Tone: {business?.brand_tone}
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 pt-5 mt-6 border-t border-rule">
+            <div>
+              <span className="label-caps">Total Reach</span>
+              <p className="font-mono text-lg font-semibold text-ink mt-0.5">
+                {summary.reach.toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-muted">{summary.engagement_rate}% engagement</p>
+            </div>
+            <div className="border-l border-rule pl-4">
+              <span className="label-caps">Clicks &amp; CTR</span>
+              <p className="font-mono text-lg font-semibold text-ink mt-0.5">
+                {summary.clicks.toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-muted">{summary.ctr || 0}% click rate</p>
+            </div>
+            <div className="border-l border-rule pl-4">
+              <span className="label-caps">Orders</span>
+              <p className="font-mono text-lg font-semibold text-forest mt-0.5">
+                {summary.conversions.toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-muted">Walk-ins &amp; WhatsApp</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-[6px] border border-ink bg-ledger p-6 flex flex-col justify-between">
+          <div>
+            <span className="label-caps text-ink">This Week&apos;s Note</span>
+            <h3 className="font-display text-lg font-bold text-ink mt-1">
+              {insights?.suggestions?.[0]?.title || 'Review campaign performance'}
+            </h3>
+            <p className="text-sm text-ink/85 mt-2 leading-relaxed">
+              {insights?.suggestions?.[0]?.action ||
+                'Add or update your campaign metrics in Analytics to get specific timing and offer tips for your shop.'}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="pt-4 mt-4 border-t border-rule flex items-center justify-between">
+            <span className="font-mono text-xs font-semibold text-forest">
+              {insights?.suggestions?.[0]?.expected_lift || 'Ready to analyze'}
+            </span>
             <button
-              onClick={() => onNavigate('content')}
-              className="inline-flex items-center gap-2 rounded-xl bg-white text-indigo-700 px-4 py-2.5 text-sm font-bold hover:bg-indigo-50 transition shadow-sm"
+              onClick={() => onNavigate('analytics')}
+              className="text-xs font-bold text-ink underline underline-offset-4 hover:text-forest"
             >
-              <Sparkles className="w-4 h-4" /> Create AI Post
-            </button>
-            <button
-              onClick={() => onNavigate('campaigns')}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-500/40 border border-white/25 text-white px-4 py-2.5 text-sm font-bold hover:bg-indigo-500/60 transition"
-            >
-              <CalendarDays className="w-4 h-4" /> Plan 7-Day Campaign
+              Open Analytics →
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {kpis.map((k) => {
-          const Icon = k.icon;
-          return (
-            <div
-              key={k.label}
-              className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex items-start justify-between"
-            >
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {k.label}
-                </p>
-                <p className="text-2xl font-extrabold text-slate-900 mt-1">{k.value}</p>
-                <p className="text-xs text-slate-500 mt-1">{k.sub}</p>
-              </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${k.color}`}>
-                <Icon className="w-5 h-5" />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Two-Column Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Campaigns List */}
-        <div className="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900">Your Campaigns</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 card-surface overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-rule flex items-center justify-between bg-ledger/60">
+            <h3 className="text-sm font-bold text-ink uppercase tracking-wider">
+              Campaign Ledger
+            </h3>
             <button
               onClick={() => onNavigate('campaigns')}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-forest hover:underline"
             >
-              Manage all <ArrowRight className="w-3.5 h-3.5" />
+              Manage all →
             </button>
           </div>
 
           {campaigns.length === 0 ? (
-            <div className="text-center py-8 text-slate-500 text-sm">
-              No campaigns saved yet. Click{' '}
+            <div className="p-8 text-center text-sm text-muted">
+              No campaigns yet.{' '}
               <button
                 onClick={() => onNavigate('campaigns')}
-                className="text-indigo-600 font-semibold underline"
+                className="font-semibold text-forest underline"
               >
-                Plan 7-Day Campaign
-              </button>{' '}
-              to launch your first one!
+                Create your first 7-day plan
+              </button>
+              .
             </div>
           ) : (
-            <div className="space-y-3">
-              {campaigns.slice(0, 3).map((c) => (
-                <div
-                  key={c.id}
-                  className="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-200 transition"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-900">{c.title}</span>
-                      <span
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          c.status === 'Active'
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : c.status === 'Completed'
-                            ? 'bg-slate-100 text-slate-700'
-                            : 'bg-amber-100 text-amber-700'
-                        }`}
-                      >
-                        {c.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Product: {c.product_name} • Type: {c.campaign_type} • Audience: {c.target_audience}
-                    </p>
-                  </div>
-                  {c.analytics && (
-                    <div className="flex items-center gap-4 text-xs shrink-0">
-                      <div>
-                        <span className="text-slate-400 block">Reach</span>
-                        <span className="font-bold text-slate-800">
-                          {c.analytics.reach.toLocaleString('en-IN')}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-rule text-[11px] uppercase tracking-wider text-muted bg-paper/50">
+                    <th className="py-2.5 px-5 font-semibold">Campaign</th>
+                    <th className="py-2.5 px-3 font-semibold">Goal</th>
+                    <th className="py-2.5 px-3 font-semibold">Status</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Reach</th>
+                    <th className="py-2.5 px-5 font-semibold text-right">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-rule">
+                  {campaigns.map((c) => (
+                    <tr
+                      key={c.id}
+                      onClick={() => onNavigate('campaigns')}
+                      className="hover:bg-paper/70 cursor-pointer transition-colors"
+                    >
+                      <td className="py-3 px-5">
+                        <div className="font-semibold text-ink">{c.title}</div>
+                        <div className="text-xs text-muted">{c.product_name}</div>
+                      </td>
+                      <td className="py-3 px-3 capitalize text-xs text-muted">{c.campaign_type}</td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border ${
+                            c.status === 'Active'
+                              ? 'bg-forest-soft text-forest border-forest/25'
+                              : c.status === 'Completed'
+                              ? 'bg-ledger text-ink border-rule'
+                              : 'bg-turmeric-soft text-ink border-turmeric/40'
+                          }`}
+                        >
+                          {c.status}
                         </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block">Revenue</span>
-                        <span className="font-bold text-emerald-700">
-                          ₹{Math.round(c.analytics.revenue).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-xs text-ink">
+                        {c.analytics ? c.analytics.reach.toLocaleString('en-IN') : '—'}
+                      </td>
+                      <td className="py-3 px-5 text-right font-mono text-xs font-semibold text-forest">
+                        {c.analytics
+                          ? `₹${Math.round(c.analytics.revenue).toLocaleString('en-IN')}`
+                          : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
 
-        {/* Segments & AI Coach */}
-        <div className="space-y-6">
-          <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Users className="w-4 h-4 text-indigo-600" /> Top Segments
+        <div className="lg:col-span-4 card-surface p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-rule">
+              <h3 className="text-sm font-bold text-ink uppercase tracking-wider">
+                Local Segments
               </h3>
               <button
                 onClick={() => onNavigate('customers')}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="text-xs font-semibold text-forest hover:underline"
               >
-                Explore
+                View
               </button>
             </div>
             {segments.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                No segments analyzed yet. Visit Customers to generate AI segments.
+              <p className="text-xs text-muted">
+                Open Customers to map your neighborhood buyer groups.
               </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3.5">
                 {segments.slice(0, 4).map((s) => (
-                  <div key={s.id} className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700 truncate pr-2">{s.name}</span>
-                    <span className="font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
-                      {s.size_percent}%
-                    </span>
+                  <div key={s.id}>
+                    <div className="flex items-center justify-between text-xs mb-1">
+                      <span className="font-semibold text-ink truncate pr-2">{s.name}</span>
+                      <span className="font-mono font-semibold text-ink">{s.size_percent}%</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-ledger rounded-[2px] overflow-hidden">
+                      <div
+                        className="h-full bg-forest"
+                        style={{ width: `${s.size_percent}%` }}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-5">
-            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm mb-2">
-              <Lightbulb className="w-4 h-4 text-amber-600" /> AI Coach Highlight
-            </div>
-            <p className="text-xs text-amber-900/90 leading-relaxed">
-              {insights?.suggestions?.[0]?.action ||
-                'Run your campaigns and open Analytics to receive personalized AI recommendations on posting times, weak channels, and offers.'}
-            </p>
-            <button
-              onClick={() => onNavigate('analytics')}
-              className="mt-3 text-xs font-bold text-amber-800 hover:text-amber-950 inline-flex items-center gap-1"
-            >
-              Open Analytics & Insights <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <button
+            onClick={() => onNavigate('offers')}
+            className="btn-secondary w-full mt-5 text-xs"
+          >
+            Check Active Offers →
+          </button>
         </div>
       </div>
     </div>

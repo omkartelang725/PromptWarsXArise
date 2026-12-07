@@ -1,27 +1,16 @@
 import React from 'react';
-import {
-  LayoutDashboard,
-  Store,
-  Sparkles,
-  CalendarDays,
-  Users,
-  Tag,
-  BarChart3,
-  Briefcase,
-  X,
-  ArrowLeftRight,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'profile', label: 'Profile', icon: Store },
-  { id: 'content', label: 'Content', icon: Sparkles },
-  { id: 'campaigns', label: 'Campaigns', icon: CalendarDays },
-  { id: 'customers', label: 'Customers', icon: Users },
-  { id: 'offers', label: 'Offers', icon: Tag },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'business-model', label: 'Business Model', icon: Briefcase },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'content', label: 'Content' },
+  { id: 'campaigns', label: 'Campaigns' },
+  { id: 'customers', label: 'Customers' },
+  { id: 'offers', label: 'Offers' },
+  { id: 'analytics', label: 'Analytics' },
+  { id: 'business-model', label: 'Business Model' },
 ];
 
 export default function Sidebar({ activePage, onSelectPage, mobileOpen, onCloseMobile }) {
@@ -31,41 +20,50 @@ export default function Sidebar({ activePage, onSelectPage, mobileOpen, onCloseM
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-ink/35 lg:hidden"
           onClick={onCloseMobile}
         />
       )}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-60 bg-ivory border-r border-rule flex flex-col transition-transform duration-150 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="h-16 px-5 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-extrabold text-slate-900 text-base tracking-tight block leading-none">
-                MarketMate AI
+        <div className="px-5 py-5 border-b border-rule flex items-start justify-between">
+          <div>
+            <div className="font-display text-xl font-bold tracking-tight text-ink leading-none">
+              MarketMate{' '}
+              <span className="relative inline-block">
+                AI
+                <svg
+                  viewBox="0 0 32 8"
+                  className="absolute -bottom-1.5 left-0 w-full h-2 text-turmeric"
+                  fill="none"
+                >
+                  <path
+                    d="M1 5.5C9 2 22 1.5 31 4.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>
-              <span className="text-[11px] font-medium text-indigo-600">
-                Smart SMB Studio
-              </span>
             </div>
+            <p className="text-[11px] uppercase tracking-[0.09em] text-muted mt-2 font-semibold">
+              Shop Marketing Desk
+            </p>
           </div>
           <button
             onClick={onCloseMobile}
-            className="lg:hidden text-slate-400 hover:text-slate-600"
+            className="lg:hidden text-muted hover:text-ink"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
+        <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
+          {NAV_ITEMS.map((item, index) => {
             const isActive = activePage === item.id;
             return (
               <button
@@ -74,44 +72,35 @@ export default function Sidebar({ activePage, onSelectPage, mobileOpen, onCloseM
                   onSelectPage(item.id);
                   onCloseMobile();
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-[4px] text-sm transition-colors text-left border-l-2 ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'border-forest bg-ledger font-bold text-ink'
+                    : 'border-transparent font-medium text-muted hover:text-ink hover:bg-paper'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
                 <span>{item.label}</span>
-                {item.id === 'business-model' && (
-                  <span className="ml-auto text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">
-                    Pitch
-                  </span>
-                )}
+                <span className="font-mono text-[10px] text-muted/70">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-100">
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-900 truncate">
-                  {business?.name || 'Not Signed In'}
-                </p>
-                <p className="text-[11px] text-slate-500 truncate">
-                  {user?.email || 'Guest mode'}
-                </p>
-              </div>
-              <button
-                onClick={() => setAuthModalOpen(true)}
-                title="Switch account / Register / Login"
-                className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition"
-              >
-                <ArrowLeftRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+        <div className="p-4 border-t border-rule bg-paper/60">
+          <p className="label-caps mb-1">Active Shop</p>
+          <p className="text-sm font-bold text-ink truncate">
+            {business?.name || 'Guest'}
+          </p>
+          <p className="text-xs text-muted truncate mb-3">
+            {user?.email || 'Not signed in'}
+          </p>
+          <button
+            onClick={() => setAuthModalOpen(true)}
+            className="btn-secondary w-full text-xs py-1.5"
+          >
+            Switch Account
+          </button>
         </div>
       </aside>
     </>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Coffee, LogIn, UserPlus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -25,7 +25,7 @@ export default function AuthModal({ forceOpen = false }) {
     try {
       if (mode === 'login') {
         await login(email, password);
-        addToast('Welcome back to MarketMate AI!');
+        addToast('Signed in.');
       } else {
         await register({
           email,
@@ -36,7 +36,7 @@ export default function AuthModal({ forceOpen = false }) {
           location,
           starter_product: starterProduct,
         });
-        addToast(`Business "${businessName}" created!`);
+        addToast(`Account created for ${businessName}.`);
       }
       setAuthModalOpen(false);
     } catch (err) {
@@ -50,7 +50,7 @@ export default function AuthModal({ forceOpen = false }) {
     setBusy(true);
     try {
       await loginDemo();
-      addToast('Signed in as Demo Café');
+      addToast('Loaded Demo Café workspace.');
       setAuthModalOpen(false);
     } catch (err) {
       addToast(err.message, 'error');
@@ -60,56 +60,52 @@ export default function AuthModal({ forceOpen = false }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative border border-slate-200 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
+      <div className="bg-ivory rounded-[6px] border border-ink shadow-hard max-w-md w-full p-6 relative max-h-[90vh] overflow-y-auto">
         {!forceOpen && (
           <button
             onClick={() => setAuthModalOpen(false)}
-            className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+            className="absolute top-4 right-4 text-muted hover:text-ink"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
         )}
 
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">MarketMate AI</h2>
-            <p className="text-xs text-slate-500">Smart Marketing Assistant for Small Businesses</p>
-          </div>
+        <div className="mb-4 pb-3 border-b border-rule">
+          <h2 className="font-display text-xl font-bold text-ink">
+            MarketMate <span className="marker-hl">AI</span>
+          </h2>
+          <p className="text-xs text-muted mt-0.5">Sign in or register your shop</p>
         </div>
 
         <button
           type="button"
           onClick={handleDemo}
           disabled={busy}
-          className="w-full mb-4 flex items-center justify-center gap-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-2.5 text-sm font-semibold hover:bg-amber-100 transition"
+          className="w-full mb-4 rounded-[6px] border border-turmeric bg-turmeric-soft px-4 py-2.5 text-sm font-semibold text-ink hover:bg-turmeric-light transition text-left"
         >
-          <Coffee className="w-4 h-4 text-amber-700" />
-          1-Click Load Seeded "Demo Café" Account
+          Load Demo Café (Indiranagar, Bengaluru) →
         </button>
 
-        <div className="flex rounded-xl bg-slate-100 p-1 mb-4">
+        <div className="grid grid-cols-2 border border-rule rounded-[4px] bg-ledger p-0.5 mb-4">
           <button
             type="button"
             onClick={() => setMode('login')}
-            className={`flex-1 py-1.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
-              mode === 'login' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-600'
+            className={`py-1.5 rounded-[3px] text-xs font-semibold transition ${
+              mode === 'login' ? 'bg-ivory text-ink border border-rule' : 'text-muted'
             }`}
           >
-            <LogIn className="w-4 h-4" /> Sign In
+            Sign In
           </button>
           <button
             type="button"
             onClick={() => setMode('register')}
-            className={`flex-1 py-1.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
-              mode === 'register' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-600'
+            className={`py-1.5 rounded-[3px] text-xs font-semibold transition ${
+              mode === 'register' ? 'bg-ivory text-ink border border-rule' : 'text-muted'
             }`}
           >
-            <UserPlus className="w-4 h-4" /> Register Business
+            Register Shop
           </button>
         </div>
 
@@ -117,33 +113,33 @@ export default function AuthModal({ forceOpen = false }) {
           {mode === 'register' && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Owner Name</label>
+                <label className="label-caps mb-1">Owner Name</label>
                 <input
                   type="text"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  placeholder="e.g., Priya Nair"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  placeholder="Priya Nair"
+                  className="input-field"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Business Name *</label>
+                <label className="label-caps mb-1">Shop / Business Name *</label>
                 <input
                   type="text"
                   required
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="e.g., Priya's Home Bakery"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  placeholder="Priya's Home Bakery"
+                  className="input-field"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Business Type</label>
+                  <label className="label-caps mb-1">Category</label>
                   <select
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="input-field"
                   >
                     <option>Café & Bakery</option>
                     <option>Retail Shop</option>
@@ -154,58 +150,54 @@ export default function AuthModal({ forceOpen = false }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+                  <label className="label-caps mb-1">Area / City</label>
                   <input
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="City / Area"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    placeholder="Kothrud, Pune"
+                    className="input-field"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Top Product / Service (optional)</label>
+                <label className="label-caps mb-1">First Product (optional)</label>
                 <input
                   type="text"
                   value={starterProduct}
                   onChange={(e) => setStarterProduct(e.target.value)}
-                  placeholder="e.g., Custom Birthday Cupcakes"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  placeholder="Eggless Mango Cake"
+                  className="input-field"
                 />
               </div>
             </>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+            <label className="label-caps mb-1">Email *</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={mode === 'login' ? 'demo@marketmate.ai' : 'owner@myshop.in'}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              placeholder={mode === 'login' ? 'demo@marketmate.ai' : 'owner@shop.in'}
+              className="input-field"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+            <label className="label-caps mb-1">Password *</label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={mode === 'login' ? 'demo123' : 'Create password'}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="input-field"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-xl bg-indigo-600 text-white py-2.5 text-sm font-semibold hover:bg-indigo-700 transition disabled:opacity-60"
-          >
-            {busy ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Business Account'}
+          <button type="submit" disabled={busy} className="btn-primary w-full mt-2">
+            {busy ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Shop Account'}
           </button>
         </form>
       </div>

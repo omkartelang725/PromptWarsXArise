@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 export default function ToastContainer() {
@@ -9,29 +9,24 @@ export default function ToastContainer() {
     <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
       {toasts.map((t) => {
         const isError = t.type === 'error';
-        const isInfo = t.type === 'info';
         return (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg backdrop-blur-sm transition-all ${
+            className={`pointer-events-auto flex items-start gap-3 rounded-[6px] border px-4 py-3 shadow-hard-sm transition-all ${
               isError
-                ? 'bg-rose-50 border-rose-200 text-rose-900'
-                : isInfo
-                ? 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                ? 'bg-[#FEF2F2] border-[#991B1B] text-[#7F1D1D]'
+                : 'bg-ivory border-ink text-ink'
             }`}
           >
-            {isError ? (
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-            ) : isInfo ? (
-              <Info className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
-            ) : (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-            )}
+            <span
+              className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                isError ? 'bg-[#991B1B]' : 'bg-forest'
+              }`}
+            />
             <p className="text-sm font-medium flex-1">{t.message}</p>
             <button
               onClick={() => removeToast(t.id)}
-              className="text-slate-400 hover:text-slate-600"
+              className="text-muted hover:text-ink"
               aria-label="Close notification"
             >
               <X className="w-4 h-4" />

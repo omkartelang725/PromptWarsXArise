@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Sparkles, Radio, Clock } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 
-const COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+const CHART_COLORS = ['#14532D', '#D97706', '#5E5A52', '#9A8F7D', '#2D6A4F'];
 
 export default function CustomersPage() {
   const { business } = useAuth();
@@ -41,7 +40,7 @@ export default function CustomersPage() {
     try {
       const res = await api.post('/segments/generate');
       setSegments(res.segments || []);
-      addToast('Customer segments updated using your business profile!');
+      addToast('Customer groups updated.');
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -49,50 +48,46 @@ export default function CustomersPage() {
     }
   };
 
-  if (loading) return <LoadingSpinner label="Loading customer segments..." />;
+  if (loading) return <LoadingSpinner label="Loading buyer groups..." />;
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-rule">
         <div>
-          <h2 className="text-lg font-extrabold text-slate-900">AI Customer Segmentation</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Discover who buys from {business?.name}, what they care about, and where to reach them
+          <h2 className="font-display text-2xl font-bold text-ink">
+            Who buys from <span className="marker-hl">{business?.name}</span>
+          </h2>
+          <p className="text-sm text-muted mt-1">
+            Neighborhood buyer groups mapped to their best channel and peak visiting hours.
           </p>
         </div>
-        <button
-          onClick={handleGenerate}
-          disabled={generating}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2.5 text-sm font-semibold hover:bg-indigo-700 transition disabled:opacity-60 shrink-0"
-        >
-          <Sparkles className="w-4 h-4" />
-          {generating ? 'Analyzing Audience...' : 'Identify Segments with AI'}
+        <button onClick={handleGenerate} disabled={generating} className="btn-primary shrink-0">
+          {generating ? 'Analyzing...' : 'Refresh Segments'}
         </button>
       </div>
 
       {generating ? (
-        <LoadingSpinner label="Identifying your local customer groups..." />
+        <LoadingSpinner label="Mapping local buyer groups..." />
       ) : segments.length === 0 ? (
         <EmptyState
-          icon={Users}
-          title="No customer segments yet"
-          description="Let MarketMate AI analyze your products and neighborhood to identify your highest-potential customer groups."
+          title="No customer groups mapped yet"
+          description="Generate local customer segments from your shop location, menu, and audience notes."
           action={
-            <button
-              onClick={handleGenerate}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2 text-sm font-semibold hover:bg-indigo-700"
-            >
-              <Sparkles className="w-4 h-4" /> Analyze My Customers
+            <button onClick={handleGenerate} className="btn-primary">
+              Identify Buyer Groups
             </button>
           }
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Pie Chart */}
-          <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col">
-            <h3 className="text-base font-bold text-slate-900 mb-1">Audience Share</h3>
-            <p className="text-xs text-slate-500 mb-4">Estimated local customer breakdown</p>
-            <div className="h-72 w-full">
+          <div className="lg:col-span-5 card-surface p-6 flex flex-col justify-between">
+            <div>
+              <span className="label-caps">Estimated Walk-In &amp; Order Share</span>
+              <h3 className="font-display text-lg font-bold text-ink mt-0.5">
+                Segment Distribution
+              </h3>
+            </div>
+            <div className="h-72 w-full my-2">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -101,62 +96,71 @@ export default function CustomersPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={55}
-                    outerRadius={95}
-                    paddingAngle={3}
+                    innerRadius={48}
+                    outerRadius={82}
+                    stroke="#FFFDF8"
+                    strokeWidth={2}
+                    label={({ name, size_percent }) => `${name.split(' ')[0]} ${size_percent}%`}
+                    labelLine={false}
                   >
                     {segments.map((entry, idx) => (
-                      <Cell key={entry.id || idx} fill={COLORS[idx % COLORS.length]} />
+                      <Cell key={entry.id || idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                     ))}
                   </Pie>
                   <Tooltip formatter={(val) => `${val}%`} />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
+            <div className="divide-y divide-rule border-t border-rule pt-2">
+              {segments.map((seg, idx) => (
+                <div key={seg.id || idx} className="py-2 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="w-2.5 h-2.5 rounded-[2px] shrink-0"
+                      style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
+                    />
+                    <span className="font-medium text-ink">{seg.name}</span>
+                  </div>
+                  <span className="font-mono font-semibold text-ink">
+                    {seg.size_percent}% (~{seg.estimated_count})
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Segment Cards */}
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="lg:col-span-7 space-y-4">
             {segments.map((seg, idx) => (
-              <div
-                key={seg.id || idx}
-                className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-3 h-3 rounded-full shrink-0"
-                        style={{ backgroundColor: COLORS[idx % COLORS.length] }}
-                      />
-                      <h4 className="font-bold text-sm text-slate-900">{seg.name}</h4>
-                    </div>
-                    <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 shrink-0">
-                      {seg.size_percent}% (~{seg.estimated_count})
-                    </span>
+              <div key={seg.id || idx} className="card-surface p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2.5 border-b border-rule">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="w-3 h-3 rounded-[2px] shrink-0"
+                      style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
+                    />
+                    <h4 className="font-display text-lg font-bold text-ink">{seg.name}</h4>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed mb-3">{seg.description}</p>
+                  <span className="font-mono text-xs font-semibold text-forest">
+                    {seg.size_percent}% share · ~{seg.estimated_count} locals
+                  </span>
+                </div>
 
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                <p className="text-sm text-ink/90 mt-2.5 leading-relaxed">{seg.description}</p>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-rule/70">
+                  <div className="flex flex-wrap gap-1.5">
                     {(seg.interests || []).map((tag, i) => (
                       <span
                         key={i}
-                        className="text-[11px] font-medium bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md"
+                        className="text-[11px] font-medium bg-ledger border border-rule text-ink px-2 py-0.5 rounded-[4px]"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-                  <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
-                    <Radio className="w-3.5 h-3.5" /> {seg.best_channel}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-slate-500">
-                    <Clock className="w-3.5 h-3.5" /> {seg.peak_time}
-                  </span>
+                  <div className="font-mono text-xs text-muted">
+                    Best: <strong className="text-ink">{seg.best_channel}</strong> · {seg.peak_time}
+                  </div>
                 </div>
               </div>
             ))}

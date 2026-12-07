@@ -1,262 +1,233 @@
 import React from 'react';
-import {
-  Store,
-  IndianRupee,
-  CheckCircle2,
-  Rocket,
-  Layers,
-  Globe,
-  MessageCircle,
-  Megaphone,
-  Building2,
-} from 'lucide-react';
 
 const TARGET_CUSTOMERS = [
   {
-    title: 'Neighborhood Cafés & Bakeries',
-    desc: 'Need daily footfall, weekend combo pushes, and seasonal menu promos without agency retainers.',
+    title: 'Cafés & Neighborhood Bakeries',
+    desc: 'Need afternoon footfall, weekend box pre-orders, and simple WhatsApp promos without agency retainers.',
   },
   {
     title: 'Local Retail & Boutiques',
-    desc: 'Need festival clearance campaigns, new-arrival reels, and repeat WhatsApp buyers.',
+    desc: 'Need Diwali/EOSS clearance pushes, new-arrival posts, and neighborhood repeat buyers.',
   },
   {
-    title: 'Home Businesses & Cloud Kitchens',
-    desc: 'Solo founders handling cooking/craft + orders who need 5-minute marketing workflows.',
+    title: 'Home Chefs & Cloud Kitchens',
+    desc: 'Solo owners handling orders and kitchen prep who need 5-minute weekly marketing.',
   },
   {
-    title: 'Salons, Gyms & Clinics',
-    desc: 'Need weekday slow-hour BOGO deals, referral offers, and neighborhood customer segmentation.',
+    title: 'Salons, Clinics & Fitness Studios',
+    desc: 'Need slow-weekday BOGO deals, first-visit perks, and regular customer stamp programs.',
   },
 ];
 
 const PRICING_TIERS = [
   {
-    name: 'Freemium Starter',
+    name: 'Freemium',
     price: '₹0',
     period: '/month',
-    badge: 'Acquisition Funnel',
+    tag: 'Starter',
     features: [
-      '1 Business Profile & up to 5 products',
-      '5 AI Content & Caption generations / month',
-      '1 Active 7-Day Campaign Plan',
-      'Basic Analytics & Demo workspace',
+      '1 shop profile & 5 menu items',
+      '5 AI post drafts / month',
+      '1 active 7-day campaign plan',
+      'Basic campaign ledger',
     ],
-    highlight: false,
+    featured: false,
   },
   {
-    name: 'Pro Small Business',
+    name: 'Pro Shop Plan',
     price: '₹499',
     period: '/month',
-    badge: 'Core Revenue Driver',
+    tag: 'Primary Revenue',
     features: [
-      'Unlimited AI Content (IG / FB / WhatsApp)',
-      'Unlimited 7-Day Campaign Planners',
-      'AI Customer Segmentation & Offer Engine',
-      'Live Analytics + AI Improvement Coach',
+      'Unlimited IG / FB / WhatsApp drafts',
+      'Unlimited 7-day campaign plans',
+      'Customer segmentation & offer builder',
+      'Live analytics + AI improvement tips',
     ],
-    highlight: true,
+    featured: true,
   },
   {
-    name: 'Pay-Per-Campaign Credits',
+    name: 'Campaign Credits',
     price: '₹99',
-    period: '/campaign pack',
-    badge: 'Seasonal / Festival',
+    period: '/pack',
+    tag: 'Festival Bursts',
     features: [
-      'Ideal for Diwali, Christmas & Sale bursts',
-      'Full 7-day plan + 10 caption variations',
-      'No recurring subscription commitment',
-      'Instant upgrade from Freemium',
+      'Built for Diwali & seasonal sales',
+      '1 full 7-day plan + 10 caption drafts',
+      'No monthly commitment',
+      'Pay-as-you-go from Freemium',
     ],
-    highlight: false,
+    featured: false,
   },
   {
-    name: 'Agency & Multi-Outlet',
+    name: 'Agency Add-On',
     price: '₹2,499',
     period: '/month',
-    badge: 'B2B Expansion',
+    tag: 'Multi-Shop',
     features: [
-      'Manage up to 15 client shops or outlets',
-      'White-label PDF campaign reports',
-      'Bulk WhatsApp & ad-ready exports',
-      'Priority Gemini AI throughput',
+      'Manage up to 15 local outlets',
+      'White-label performance exports',
+      'Bulk offer & WhatsApp templates',
+      'Priority AI generation quota',
     ],
-    highlight: false,
+    featured: false,
   },
 ];
 
 const COMPETITORS = [
   {
-    name: 'MarketMate AI (Ours)',
+    name: 'MarketMate AI',
     price: '₹0 – ₹499/mo',
-    ease: '5-min guided flow',
-    ai: 'Full-stack AI (Content + 7-Day Plan + Segments + Coach)',
-    local: 'Built specifically for Indian SMBs & WhatsApp',
-    highlight: true,
+    ease: '5-min guided desk',
+    ai: 'Drafts + 7-day plans + segments + ROI tips',
+    local: 'Built for Indian shops & WhatsApp',
+    ours: true,
   },
   {
     name: 'Canva',
-    price: '₹500+/mo (Pro)',
-    ease: 'Design-heavy learning curve',
-    ai: 'Design & copy snippets only (no campaign analytics)',
-    local: 'Generic global templates',
-    highlight: false,
+    price: '₹500+/mo',
+    ease: 'Design-heavy editor',
+    ai: 'Templates & snippets only',
+    local: 'Global design focus',
+    ours: false,
   },
   {
     name: 'Buffer',
     price: '₹500+/channel/mo',
     ease: 'Scheduler-focused',
     ai: 'Basic post rewriter',
-    local: 'No offers, segmentation, or local pricing',
-    highlight: false,
+    local: 'No local offers or segmentation',
+    ours: false,
   },
   {
     name: 'Hootsuite',
     price: '₹8,000+/mo',
-    ease: 'Complex enterprise UI',
-    ai: 'Social listening / enterprise AI',
-    local: 'Overkill for cafés & home shops',
-    highlight: false,
+    ease: 'Enterprise dashboard',
+    ai: 'Social listening tools',
+    local: 'Priced for large teams',
+    ours: false,
   },
   {
     name: 'Hiring an Agency',
     price: '₹15,000–₹40,000/mo',
-    ease: 'Slow meetings & revisions',
+    ease: 'Slow weekly calls',
     ai: 'Manual turnaround',
-    local: 'Expensive for single-store margins',
-    highlight: false,
+    local: 'Too costly for single outlets',
+    ours: false,
   },
 ];
 
 const ROADMAP = [
   {
-    phase: 'Phase 1 (Now)',
-    title: 'More Business Verticals',
-    desc: 'Tailored playbooks for pharmacies, kirana stores, tutors, fitness studios, and pet shops.',
-    icon: Layers,
+    step: '01',
+    title: 'More Shop Categories',
+    desc: 'Playbooks for kirana stores, pharmacies, coaching centers, and pet shops.',
   },
   {
-    phase: 'Phase 2',
+    step: '02',
     title: 'Regional Languages',
-    desc: 'One-click Hindi, Marathi, Tamil, Kannada, Telugu & Bengali captions for hyper-local trust.',
-    icon: Globe,
+    desc: 'Hindi, Marathi, Tamil, Kannada, Telugu, and Bengali captions in one click.',
   },
   {
-    phase: 'Phase 3',
+    step: '03',
     title: 'WhatsApp Business API',
-    desc: 'Direct 1-click festival broadcast & automated coupon redemption tracking inside WhatsApp.',
-    icon: MessageCircle,
+    desc: 'Direct broadcast sending and coupon redemption tracking inside WhatsApp.',
   },
   {
-    phase: 'Phase 4',
+    step: '04',
     title: 'Meta & Google Ads Sync',
-    desc: 'Auto-launch ₹200/day local radius boost ads straight from any MarketMate 7-day campaign.',
-    icon: Megaphone,
+    desc: 'Turn any 7-day plan into a ₹200/day 3-km radius local ad.',
   },
   {
-    phase: 'Phase 5',
-    title: 'Multi-Store Support',
-    desc: 'Unified franchise dashboard comparing neighborhood ROI across 5–50 retail outlets.',
-    icon: Building2,
+    step: '05',
+    title: 'Multi-Store Accounts',
+    desc: 'Compare neighborhood campaign ROI across 5 to 50 branches.',
   },
 ];
 
 export default function BusinessModelPage() {
   return (
     <div className="space-y-8">
-      {/* Pitch Header */}
-      <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white shadow-lg">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-widest bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full mb-3">
-          Hackathon Business Case • For Judges
-        </span>
-        <h2 className="text-2xl sm:text-3xl font-extrabold">
-          Replacing ₹25,000/mo Agencies with a ₹499/mo AI Marketing Co-Pilot
+      <div className="rounded-[6px] border border-ink bg-ledger p-6 sm:p-8">
+        <span className="label-caps text-ink">Business Case</span>
+        <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mt-1.5 max-w-3xl">
+          Replacing ₹25,000/month agencies with a <span className="marker-hl">₹499/month</span> marketing desk
         </h2>
-        <p className="text-slate-300 text-sm sm:text-base mt-2 max-w-3xl">
-          63M+ Indian MSMEs want digital footfall but lack time, marketing expertise, and agency budgets. MarketMate AI turns a 2-minute business profile into campaigns, segments, offers, and measurable revenue growth.
+        <p className="text-sm text-ink/85 mt-2.5 max-w-3xl leading-relaxed">
+          India has 63M+ MSMEs that rely on neighborhood footfall and WhatsApp orders. MarketMate AI gives a shop owner a complete weekly marketing plan, captions, customer breakdown, and ROI tracking in under five minutes.
         </p>
       </div>
 
-      {/* Target Customers & Benefits */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-          <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2 mb-4">
-            <Store className="w-5 h-5 text-indigo-600" /> Target Customers
+        <div className="lg:col-span-7 card-surface p-6">
+          <h3 className="font-display text-lg font-bold text-ink pb-3 border-b border-rule mb-4">
+            Target Customers
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {TARGET_CUSTOMERS.map((tc) => (
-              <div key={tc.title} className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                <h4 className="font-bold text-sm text-slate-900">{tc.title}</h4>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{tc.desc}</p>
+              <div key={tc.title} className="rounded-[4px] border border-rule bg-paper/60 p-4">
+                <h4 className="font-bold text-sm text-ink">{tc.title}</h4>
+                <p className="text-xs text-muted mt-1 leading-relaxed">{tc.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl bg-emerald-50 border border-emerald-200 p-6 shadow-sm">
-          <h3 className="text-base font-extrabold text-emerald-950 mb-4">
-            Benefits to Small Businesses
+        <div className="lg:col-span-5 rounded-[6px] border border-forest/30 bg-forest-soft p-6">
+          <h3 className="font-display text-lg font-bold text-ink pb-3 border-b border-forest/20 mb-4">
+            Why Shop Owners Adopt It
           </h3>
-          <ul className="space-y-3 text-sm text-emerald-950">
+          <ul className="space-y-2.5 text-sm text-ink">
             {[
               'Saves ₹15,000–₹40,000/month in agency retainers',
-              'Launches a full 7-day multi-channel campaign in under 5 minutes',
-              'Zero marketing jargon — clear captions, promo codes & posting times',
-              'Data-backed decisions: tells owners what worked & what to fix next week',
-              'Resilient offline/fallback AI ensures campaigns never stall',
-            ].map((b) => (
-              <li key={b} className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span className="text-xs sm:text-sm font-medium">{b}</span>
+              'Launches a full 7-day campaign in under 5 minutes',
+              'Plain language—captions, promo codes, and counter timings',
+              'Shows which channel actually brought walk-ins and orders',
+              'Works reliably even when external AI calls fail',
+            ].map((b, i) => (
+              <li key={b} className="flex items-start gap-2.5 text-xs sm:text-sm">
+                <span className="font-mono text-xs font-bold text-forest mt-0.5">
+                  0{i + 1}
+                </span>
+                <span>{b}</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
 
-      {/* Revenue Model */}
       <div>
-        <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2 mb-4">
-          <IndianRupee className="w-5 h-5 text-indigo-600" /> Revenue Model
-        </h3>
+        <h3 className="font-display text-lg font-bold text-ink mb-3">Revenue Model</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {PRICING_TIERS.map((tier) => (
             <div
               key={tier.name}
-              className={`rounded-2xl p-5 border flex flex-col justify-between ${
-                tier.highlight
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg'
-                  : 'bg-white text-slate-900 border-slate-200 shadow-sm'
+              className={`rounded-[6px] p-5 border flex flex-col justify-between ${
+                tier.featured
+                  ? 'bg-ivory border-2 border-ink shadow-hard'
+                  : 'bg-ivory border-rule'
               }`}
             >
               <div>
                 <span
-                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-3 ${
-                    tier.highlight
-                      ? 'bg-white/20 text-white'
-                      : 'bg-indigo-50 text-indigo-700'
+                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-[3px] mb-3 ${
+                    tier.featured
+                      ? 'bg-turmeric-light text-ink'
+                      : 'bg-ledger text-muted'
                   }`}
                 >
-                  {tier.badge}
+                  {tier.tag}
                 </span>
-                <h4 className="font-bold text-base">{tier.name}</h4>
-                <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-2xl font-extrabold">{tier.price}</span>
-                  <span className={`text-xs ${tier.highlight ? 'text-indigo-100' : 'text-slate-500'}`}>
-                    {tier.period}
-                  </span>
+                <h4 className="font-display text-lg font-bold text-ink">{tier.name}</h4>
+                <div className="mt-1.5 flex items-baseline gap-1">
+                  <span className="font-mono text-2xl font-bold text-ink">{tier.price}</span>
+                  <span className="text-xs text-muted">{tier.period}</span>
                 </div>
-                <ul className="mt-4 space-y-2 text-xs">
+                <ul className="mt-4 pt-3 border-t border-rule space-y-2 text-xs text-ink/90">
                   {tier.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
-                      <CheckCircle2
-                        className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                          tier.highlight ? 'text-amber-300' : 'text-emerald-600'
-                        }`}
-                      />
-                      <span className={tier.highlight ? 'text-indigo-50' : 'text-slate-600'}>
-                        {f}
-                      </span>
+                      <span className="text-forest font-bold">—</span>
+                      <span>{f}</span>
                     </li>
                   ))}
                 </ul>
@@ -266,59 +237,44 @@ export default function BusinessModelPage() {
         </div>
       </div>
 
-      {/* Competitor Comparison Table */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm overflow-x-auto">
-        <h3 className="text-base font-extrabold text-slate-900 mb-4">
-          Competitor Comparison
-        </h3>
+      <div className="card-surface overflow-x-auto">
+        <div className="px-6 py-4 border-b border-rule bg-ledger/50">
+          <h3 className="font-display text-lg font-bold text-ink">Competitor Comparison</h3>
+        </div>
         <table className="w-full text-left border-collapse min-w-[680px]">
           <thead>
-            <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <th className="py-3 pr-4">Solution</th>
+            <tr className="border-b border-rule text-[11px] font-bold uppercase tracking-wider text-muted bg-paper/60">
+              <th className="py-3 px-6">Option</th>
               <th className="py-3 px-4">Price</th>
               <th className="py-3 px-4">Ease of Use</th>
               <th className="py-3 px-4">AI Features</th>
-              <th className="py-3 pl-4">Local-Business Focus</th>
+              <th className="py-3 px-6">Local-Business Fit</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-sm">
+          <tbody className="divide-y divide-rule text-sm">
             {COMPETITORS.map((c) => (
-              <tr
-                key={c.name}
-                className={c.highlight ? 'bg-indigo-50/70 font-semibold text-indigo-950' : 'text-slate-700'}
-              >
-                <td className="py-3.5 pr-4 font-bold">{c.name}</td>
-                <td className="py-3.5 px-4">{c.price}</td>
-                <td className="py-3.5 px-4">{c.ease}</td>
-                <td className="py-3.5 px-4">{c.ai}</td>
-                <td className="py-3.5 pl-4">{c.local}</td>
+              <tr key={c.name} className={c.ours ? 'bg-turmeric-soft/50 font-semibold text-ink' : 'text-ink/85'}>
+                <td className="py-3.5 px-6 font-bold">{c.name}</td>
+                <td className="py-3.5 px-4 font-mono text-xs">{c.price}</td>
+                <td className="py-3.5 px-4 text-xs">{c.ease}</td>
+                <td className="py-3.5 px-4 text-xs">{c.ai}</td>
+                <td className="py-3.5 px-6 text-xs">{c.local}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {/* Scalability Roadmap */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-        <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2 mb-5">
-          <Rocket className="w-5 h-5 text-indigo-600" /> Scalability Roadmap
-        </h3>
+      <div className="card-surface p-6">
+        <h3 className="font-display text-lg font-bold text-ink mb-4">Scalability Roadmap</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {ROADMAP.map((r) => {
-            const Icon = r.icon;
-            return (
-              <div key={r.title} className="rounded-xl border border-slate-200 p-4 bg-slate-50/60">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                    {r.phase}
-                  </span>
-                  <Icon className="w-4 h-4 text-indigo-600" />
-                </div>
-                <h4 className="font-bold text-sm text-slate-900">{r.title}</h4>
-                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{r.desc}</p>
-              </div>
-            );
-          })}
+          {ROADMAP.map((r) => (
+            <div key={r.step} className="rounded-[4px] border border-rule bg-paper/60 p-4">
+              <span className="font-mono text-xs font-bold text-turmeric">{r.step}</span>
+              <h4 className="font-bold text-sm text-ink mt-1">{r.title}</h4>
+              <p className="text-xs text-muted mt-1.5 leading-relaxed">{r.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

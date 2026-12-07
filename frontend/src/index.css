@@ -4,6 +4,64 @@
 
 @layer base {
   body {
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background-color: #F6F1E7;
+    background-image: radial-gradient(#D9D0C1 0.8px, transparent 0.8px);
+    background-size: 18px 18px;
+    color: #1A1916;
   }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[6px] border border-ink bg-forest px-4 py-2 text-sm font-semibold text-ivory shadow-hard transition-transform duration-100 hover:bg-forest-hover active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[6px] border border-rule bg-ivory px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ledger disabled:opacity-50;
+  }
+
+  .card-surface {
+    @apply rounded-[6px] border border-rule bg-ivory;
+  }
+
+  .input-field {
+    @apply w-full rounded-[4px] border border-rule bg-ivory px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none;
+  }
+
+  .label-caps {
+    @apply block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+
+  .marker-hl {
+    background: linear-gradient(180deg, transparent 58%, #FDE68A 58%, #FDE68A 92%, transparent 92%);
+    padding: 0 2px;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter > * {
+  animation: fadeSlideIn 180ms ease-out both;
+}
+
+.page-enter > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.page-enter > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.page-enter > *:nth-child(4) {
+  animation-delay: 110ms;
 }

@@ -1,10 +1,9 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
 
 export default function LoadingSpinner({ label = 'Loading...' }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-slate-500 gap-3">
-      <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+    <div className="flex items-center justify-center py-12 text-muted gap-3">
+      <span className="w-4 h-4 rounded-full border-2 border-rule border-t-forest animate-spin" />
       <p className="text-sm font-medium">{label}</p>
     </div>
   );
