@@ -1,0 +1,9 @@
+backend/.py37/
+backend/__pycache__/
+backend/*/__pycache__/
+backend/*.db
+backend/instance/
+backend/.env
+frontend/node_modules/
+frontend/.npm-cli/
+frontend/dist/
