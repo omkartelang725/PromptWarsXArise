@@ -1,8 +1,13 @@
-from flask import Blueprint, request, jsonify, g
-from extensions import db
-from models import Offer, CustomerSegment
+"""Promotional offers and discounts routes."""
+
+from __future__ import annotations
+
+from flask import Blueprint, g, jsonify, request
+
+from extensions import db, limiter
+from models import CustomerSegment, Offer
 from routes.auth_utils import require_auth
-from routes.rate_limit import rate_limit
+from schemas import OfferToggleSchema, parse_json_body
 from services.ai_service import generate_offers
 
 offers_bp = Blueprint("offers", __name__, url_prefix="/api/offers")
@@ -11,16 +16,32 @@ offers_bp = Blueprint("offers", __name__, url_prefix="/api/offers")
 @offers_bp.get("")
 @require_auth
 def list_offers():
-    offers = Offer.query.filter_by(
-        business_id=g.current_business.id
-    ).order_by(Offer.created_at.desc()).all()
-    return jsonify({"offers": [o.to_dict() for o in offers]})
+    """List promotional offers for the current business with pagination."""
+    page = max(1, request.args.get("page", 1, type=int))
+    per_page = min(50, max(1, request.args.get("per_page", 20, type=int)))
+    pagination = (
+        Offer.query.filter_by(business_id=g.current_business.id)
+        .order_by(Offer.created_at.desc())
+        .paginate(page=page, per_page=per_page, error_out=False)
+    )
+    return jsonify(
+        {
+            "offers": [o.to_dict() for o in pagination.items],
+            "pagination": {
+                "page": page,
+                "per_page": per_page,
+                "total": pagination.total,
+                "pages": pagination.pages,
+            },
+        }
+    )
 
 
 @offers_bp.post("/generate")
 @require_auth
-@rate_limit(max_calls=20, window_seconds=60)
+@limiter.limit("20 per minute")
 def regenerate_offers():
+    """Recommend and persist promotional offers via Gemini or local fallback."""
     segments = CustomerSegment.query.filter_by(business_id=g.current_business.id).all()
     result, ai_mode = generate_offers(g.current_business, segments)
 
@@ -42,22 +63,31 @@ def regenerate_offers():
         created.append(row)
 
     db.session.commit()
-    return jsonify({
-        "offers": [o.to_dict() for o in created],
-        "ai_mode": ai_mode,
-    }), 201
+    return (
+        jsonify(
+            {
+                "offers": [o.to_dict() for o in created],
+                "ai_mode": ai_mode,
+            }
+        ),
+        201,
+    )
 
 
 @offers_bp.patch("/<int:offer_id>")
 @require_auth
-def toggle_offer(offer_id):
+def toggle_offer(offer_id: int):
+    """Toggle an owned offer between active and paused."""
     offer = Offer.query.filter_by(id=offer_id, business_id=g.current_business.id).first()
     if not offer:
         return jsonify({"error": "Offer not found."}), 404
 
-    data = request.get_json(silent=True) or {}
-    if "is_active" in data:
-        offer.is_active = bool(data["is_active"])
+    payload, err = parse_json_body(OfferToggleSchema)
+    if err:
+        return err
+
+    if payload.is_active is not None:
+        offer.is_active = payload.is_active
     else:
         offer.is_active = not offer.is_active
 

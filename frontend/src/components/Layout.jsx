@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Menu } from 'lucide-react';
-import Sidebar, { NAV_ITEMS } from './Sidebar';
+import Sidebar from './Sidebar';
 import { useAuth } from '../context/AuthContext';
+import { WORKSPACE_NAV_ITEMS } from '../utils/constants';
 
 function getInitials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -10,13 +11,16 @@ function getInitials(name = '') {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-export default function Layout({ activePage, onSelectPage, children }) {
+/**
+ * Shared workspace layout with accessible landmarks, skip link, and account menu.
+ */
+export default function Layout({ activePath, onSelectPage, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const { user, business, setAuthModalOpen, logout, loginDemo } = useAuth();
 
-  const currentNav = NAV_ITEMS.find((n) => n.id === activePage) || NAV_ITEMS[0];
+  const currentNav = WORKSPACE_NAV_ITEMS.find((n) => n.path === activePath) || WORKSPACE_NAV_ITEMS[0];
   const todayLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'short',
     day: 'numeric',
@@ -48,8 +52,15 @@ export default function Layout({ activePage, onSelectPage, children }) {
 
   return (
     <div className="min-h-screen flex text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ivory focus:text-ink focus:px-3 focus:py-2 focus:rounded-[4px] focus:border focus:border-ink"
+      >
+        Skip to main content
+      </a>
+
       <Sidebar
-        activePage={activePage}
+        activePath={activePath}
         onSelectPage={onSelectPage}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
@@ -59,6 +70,7 @@ export default function Layout({ activePage, onSelectPage, children }) {
         <header className="bg-ivory/95 border-b border-rule px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setMobileOpen(true)}
               className="lg:hidden p-1.5 rounded-[4px] border border-rule text-ink hover:bg-ledger"
               aria-label="Open menu"
@@ -70,9 +82,9 @@ export default function Layout({ activePage, onSelectPage, children }) {
                 {todayLabel}
                 {business ? ` — ${business.name}, ${business.location}` : ''}
               </p>
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">
+              <p className="font-display text-lg sm:text-xl font-bold text-ink leading-tight">
                 {currentNav.label}
-              </h1>
+              </p>
             </div>
           </div>
 
@@ -113,11 +125,11 @@ export default function Layout({ activePage, onSelectPage, children }) {
                     role="menuitem"
                     onClick={() => {
                       setMenuOpen(false);
-                      onSelectPage('profile');
+                      onSelectPage('/profile');
                     }}
                     className="w-full text-left px-3.5 py-2 text-xs font-semibold text-ink hover:bg-ledger"
                   >
-                    Shop Profile &amp; Menu
+                    Business Profile
                   </button>
                   <button
                     type="button"
@@ -145,20 +157,30 @@ export default function Layout({ activePage, onSelectPage, children }) {
               )}
             </div>
           ) : (
-            <button
-              onClick={() => setAuthModalOpen(true)}
-              className="btn-secondary text-xs py-1.5"
-            >
-              Login / Register
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => loginDemo().catch(() => setAuthModalOpen(true))}
+                className="btn-primary text-xs py-1.5"
+              >
+                Try Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="btn-secondary text-xs py-1.5"
+              >
+                Login / Register
+              </button>
+            </div>
           )}
         </header>
 
-        <main className="flex-1 px-4 sm:px-8 py-6 max-w-6xl w-full page-enter">
+        <main id="main-content" className="flex-1 px-4 sm:px-8 py-6 max-w-6xl w-full page-enter">
           {!isSignedIn && (
             <div className="mb-5 rounded-[6px] border border-turmeric bg-turmeric-soft px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs sm:text-sm font-medium text-ink">
-                No shop session active right now. Load the seeded Demo Café or sign in to save your work.
+                No shop session active right now. Click Try Demo to load Demo Café or sign in to save your work.
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -166,7 +188,7 @@ export default function Layout({ activePage, onSelectPage, children }) {
                   onClick={() => loginDemo().catch(() => setAuthModalOpen(true))}
                   className="btn-primary text-xs py-1.5"
                 >
-                  Load Demo Café
+                  Try Demo
                 </button>
                 <button
                   type="button"
@@ -180,6 +202,18 @@ export default function Layout({ activePage, onSelectPage, children }) {
           )}
           {children}
         </main>
+
+        <footer className="border-t border-rule bg-ivory/60 px-4 sm:px-8 py-4 text-xs text-muted flex flex-wrap items-center justify-between gap-2">
+          <span>MarketMate AI — Shop Marketing Desk</span>
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={() => onSelectPage('/')} className="hover:text-ink underline">
+              Home
+            </button>
+            <button type="button" onClick={() => onSelectPage('/about')} className="hover:text-ink underline">
+              Business Model
+            </button>
+          </div>
+        </footer>
       </div>
     </div>
   );

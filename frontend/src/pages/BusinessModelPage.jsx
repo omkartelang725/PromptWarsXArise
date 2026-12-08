@@ -145,14 +145,14 @@ const ROADMAP = [
   },
 ];
 
-export default function BusinessModelPage() {
-  return (
+export default function BusinessModelPage({ standalone = false, onNavigate }) {
+  const content = (
     <div className="space-y-8">
       <div className="rounded-[6px] border border-ink bg-ledger p-6 sm:p-8">
-        <span className="label-caps text-ink">Business Case</span>
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink mt-1.5 max-w-3xl">
+        <span className="label-caps text-ink">Business Model</span>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink mt-1.5 max-w-3xl">
           Replacing ₹25,000/month agencies with a <span className="marker-hl">₹499/month</span> marketing desk
-        </h2>
+        </h1>
         <p className="text-sm text-ink/85 mt-2.5 max-w-3xl leading-relaxed">
           India has 63M+ MSMEs that rely on neighborhood footfall and WhatsApp orders. MarketMate AI gives a shop owner a complete weekly marketing plan, captions, customer breakdown, and ROI tracking in under five minutes.
         </p>
@@ -266,17 +266,60 @@ export default function BusinessModelPage() {
       </div>
 
       <div className="card-surface p-6">
-        <h3 className="font-display text-lg font-bold text-ink mb-4">Scalability Roadmap</h3>
+        <h3 className="font-display text-lg font-bold text-ink mb-4">Expansion Plan</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {ROADMAP.map((r) => (
             <div key={r.step} className="rounded-[4px] border border-rule bg-paper/60 p-4">
-              <span className="font-mono text-xs font-bold text-turmeric">{r.step}</span>
+              <span className="font-mono text-xs font-bold text-turmeric-ink">{r.step}</span>
               <h4 className="font-bold text-sm text-ink mt-1">{r.title}</h4>
               <p className="text-xs text-muted mt-1.5 leading-relaxed">{r.desc}</p>
             </div>
           ))}
         </div>
       </div>
+    </div>
+  );
+
+  if (!standalone) return content;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ivory focus:text-ink focus:px-3 focus:py-2 focus:rounded-[4px] focus:border focus:border-ink"
+      >
+        Skip to main content
+      </a>
+      <header className="bg-ivory/95 border-b border-rule sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => onNavigate?.('/')}
+            className="font-display text-xl font-bold tracking-tight text-ink"
+          >
+            MarketMate <span className="marker-hl">AI</span>
+          </button>
+          <nav aria-label="Public navigation" className="flex items-center gap-3">
+            <button type="button" onClick={() => onNavigate?.('/')} className="btn-secondary text-xs py-1.5">
+              Home
+            </button>
+            <button type="button" onClick={() => onNavigate?.('/dashboard')} className="btn-primary text-xs py-1.5">
+              Open Workspace
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8">
+        {content}
+      </main>
+      <footer className="border-t border-rule bg-ivory/80 py-4 px-4 sm:px-8 text-xs text-muted">
+        <div className="max-w-6xl mx-auto flex justify-between items-center">
+          <span>MarketMate AI — Business Model &amp; Expansion Plan</span>
+          <button type="button" onClick={() => onNavigate?.('/')} className="hover:text-ink underline">
+            Back to Home
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

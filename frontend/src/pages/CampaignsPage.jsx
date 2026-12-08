@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 
 const CAMPAIGN_TYPES = [
   { id: 'launch', label: 'Product Launch' },
@@ -26,31 +27,38 @@ export default function CampaignsPage() {
   const [draft, setDraft] = useState(null);
 
   const [loadingList, setLoadingList] = useState(true);
+  const [error, setError] = useState('');
   const [campaigns, setCampaigns] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
     if (business) {
-      if (business.products?.length && !productName) setProductName(business.products[0].name);
-      if (business.target_audience && !audience) setAudience(business.target_audience);
+      if (business.products?.length) {
+        setProductName((prev) => prev || business.products[0].name);
+      }
+      if (business.target_audience) {
+        setAudience((prev) => prev || business.target_audience);
+      }
     }
   }, [business]);
 
-  const fetchCampaigns = async () => {
+  const fetchCampaigns = useCallback(async () => {
     setLoadingList(true);
+    setError('');
     try {
       const res = await api.get('/campaigns');
       const list = res.campaigns || [];
       setCampaigns(list);
-      if (list.length > 0 && !selectedId) {
-        setSelectedId(list[0].id);
+      if (list.length > 0) {
+        setSelectedId((prev) => prev || list[0].id);
       }
     } catch (err) {
+      setError(err.message || 'Could not load campaigns.');
       addToast(err.message, 'error');
     } finally {
       setLoadingList(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     if (business) {
@@ -58,7 +66,7 @@ export default function CampaignsPage() {
     } else {
       setLoadingList(false);
     }
-  }, [business?.id]);
+  }, [business, fetchCampaigns]);
 
   const handleSuggest = async (e) => {
     e.preventDefault();
@@ -119,16 +127,26 @@ export default function CampaignsPage() {
   const selectedCampaign = campaigns.find((c) => c.id === selectedId) || null;
   const products = business?.products || [];
 
+  if (!business) {
+    return (
+      <ErrorState
+        title="Campaign Planner unavailable"
+        message="Click Try Demo or sign in to create and save 7-day marketing campaigns."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="pb-4 border-b border-rule">
-        <h2 className="font-display text-2xl font-bold text-ink">
-          7-day <span className="marker-hl">campaign</span> planner
-        </h2>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+          Campaign <span className="marker-hl">Planner</span>
+        </h1>
         <p className="text-sm text-muted mt-1">
           Build a week of posts and in-store prompts around a festival, launch, or slow weekday slot.
         </p>
       </div>
+      {error && <ErrorState title="Could not load campaigns" message={error} onRetry={fetchCampaigns} />}
 
       <form
         onSubmit={handleSuggest}

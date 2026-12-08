@@ -10,6 +10,16 @@
     background-size: 18px 18px;
     color: #1A1916;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #14532D;
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
@@ -26,7 +36,7 @@
   }
 
   .input-field {
-    @apply w-full rounded-[4px] border border-rule bg-ivory px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none;
+    @apply w-full rounded-[4px] border border-rule bg-ivory px-3 py-2 text-sm text-ink placeholder:text-muted/80 focus:border-ink focus:outline-none;
   }
 
   .label-caps {
@@ -64,4 +74,15 @@
 
 .page-enter > *:nth-child(4) {
   animation-delay: 110ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

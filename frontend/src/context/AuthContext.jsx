@@ -35,29 +35,12 @@ export function AuthProvider({ children }) {
             setUser(res.user);
             setBusiness(res.business);
           }
-        } else {
-          const res = await api.post('/auth/demo');
-          if (mounted) {
-            api.setToken(res.token);
-            setUser(res.user);
-            setBusiness(res.business);
-          }
         }
       } catch {
-        // Fallback to demo login if stored token expired
-        try {
-          const res = await api.post('/auth/demo');
-          if (mounted) {
-            api.setToken(res.token);
-            setUser(res.user);
-            setBusiness(res.business);
-          }
-        } catch {
-          if (mounted) {
-            api.setToken('');
-            setUser(null);
-            setBusiness(null);
-          }
+        if (mounted) {
+          api.setToken('');
+          setUser(null);
+          setBusiness(null);
         }
       } finally {
         if (mounted) setLoading(false);

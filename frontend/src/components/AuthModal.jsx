@@ -76,11 +76,15 @@ export default function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) setAuthModalOpen(false);
-      }}
     >
-      <div className="bg-ivory rounded-[6px] border border-ink shadow-hard max-w-md w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button
+        type="button"
+        aria-label="Close modal backdrop"
+        tabIndex={-1}
+        onClick={() => setAuthModalOpen(false)}
+        className="fixed inset-0 w-full h-full cursor-default"
+      />
+      <div className="bg-ivory rounded-[6px] border border-ink shadow-hard max-w-md w-full p-6 relative z-10 max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           onClick={() => setAuthModalOpen(false)}
@@ -97,14 +101,24 @@ export default function AuthModal() {
           <p className="text-xs text-muted mt-0.5">Sign in or register your shop</p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDemo}
-          disabled={busy}
-          className="w-full mb-4 rounded-[6px] border border-turmeric bg-turmeric-soft px-4 py-2.5 text-sm font-semibold text-ink hover:bg-turmeric-light transition text-left"
-        >
-          Load Demo Café (Indiranagar, Bengaluru) →
-        </button>
+        <div className="mb-4 rounded-[6px] border border-turmeric bg-turmeric-soft p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink">
+              Demo Credentials
+            </span>
+            <span className="font-mono text-xs text-ink font-semibold">
+              demo@marketmate.ai / demo123
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleDemo}
+            disabled={busy}
+            className="w-full rounded-[4px] border border-ink bg-ivory px-3 py-2 text-xs font-semibold text-ink hover:bg-ledger transition text-left"
+          >
+            Try Demo Café (Indiranagar, Bengaluru) →
+          </button>
+        </div>
 
         <div className="grid grid-cols-2 border border-rule rounded-[4px] bg-ledger p-0.5 mb-4" role="tablist">
           <button

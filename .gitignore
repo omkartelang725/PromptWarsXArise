@@ -13,3 +13,6 @@ dist/
 .idea/
 .DS_Store
 .gemini/
+.coverage
+.pytest_cache/
+.ruff_cache/

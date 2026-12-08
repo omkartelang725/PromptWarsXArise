@@ -4,6 +4,8 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
+import ErrorState from '../components/ErrorState';
+
 export default function ProfilePage() {
   const { user, business, setBusiness, setUser } = useAuth();
   const { addToast } = useToast();
@@ -102,12 +104,21 @@ export default function ProfilePage() {
     }
   };
 
+  if (!business) {
+    return (
+      <ErrorState
+        title="Business Profile unavailable"
+        message="Click Try Demo or sign in to view and edit your Business Profile and Product / Service Input."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="pb-4 border-b border-rule">
-        <h2 className="font-display text-2xl font-bold text-ink">
-          Shop <span className="marker-hl">identity</span> &amp; price list
-        </h2>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+          Business <span className="marker-hl">Profile</span>
+        </h1>
         <p className="text-sm text-muted mt-1">
           Every caption, 7-day plan, and offer draws directly from your neighborhood and menu.
         </p>
@@ -115,9 +126,9 @@ export default function ProfilePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form onSubmit={handleSaveProfile} className="lg:col-span-5 card-surface p-6 space-y-4 h-fit">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-ink pb-2.5 border-b border-rule">
-            Business Details
-          </h3>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-ink pb-2.5 border-b border-rule">
+            Shop Details
+          </h2>
 
           <div>
             <label htmlFor="prof-owner" className="label-caps mb-1">Owner Name</label>
@@ -208,9 +219,9 @@ export default function ProfilePage() {
 
         <div className="lg:col-span-7 card-surface overflow-hidden h-fit">
           <div className="px-6 py-4 border-b border-rule bg-ledger/60">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-ink">
-              Products &amp; Services ({business?.products?.length || 0})
-            </h3>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-ink">
+              Product / Service Input ({business?.products?.length || 0})
+            </h2>
           </div>
 
           <form
@@ -272,17 +283,20 @@ export default function ProfilePage() {
                   {editingId === p.id ? (
                     <div className="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                       <input
+                        aria-label="Edit item name"
                         className="sm:col-span-4 input-field py-1.5"
                         value={editDraft.name}
                         onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })}
                       />
                       <input
+                        aria-label="Edit item price"
                         type="number"
                         className="sm:col-span-2 input-field py-1.5"
                         value={editDraft.price}
                         onChange={(e) => setEditDraft({ ...editDraft, price: e.target.value })}
                       />
                       <input
+                        aria-label="Edit item description"
                         className="sm:col-span-4 input-field py-1.5"
                         value={editDraft.description}
                         onChange={(e) => setEditDraft({ ...editDraft, description: e.target.value })}

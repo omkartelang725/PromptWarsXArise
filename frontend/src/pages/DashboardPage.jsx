@@ -200,13 +200,12 @@ export default function DashboardPage({ onNavigate }) {
                       <td className="py-3 px-3 capitalize text-xs text-muted">{c.campaign_type}</td>
                       <td className="py-3 px-3">
                         <span
-                          className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border ${
-                            c.status === 'Active'
-                              ? 'bg-forest-soft text-forest border-forest/25'
-                              : c.status === 'Completed'
+                          className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border ${c.status === 'Active'
+                            ? 'bg-forest-soft text-forest border-forest/25'
+                            : c.status === 'Completed'
                               ? 'bg-ledger text-ink border-rule'
                               : 'bg-turmeric-soft text-ink border-turmeric/40'
-                          }`}
+                            }`}
                         >
                           {c.status}
                         </span>

@@ -139,11 +139,10 @@ export default function ContentPage() {
                     key={pl}
                     type="button"
                     onClick={() => setPlatform(pl)}
-                    className={`py-2 px-2 rounded-[4px] text-xs font-semibold border transition ${
-                      platform === pl
-                        ? 'bg-forest text-ivory border-ink'
-                        : 'bg-ivory text-ink border-rule hover:bg-ledger'
-                    }`}
+                    className={`py-2 px-2 rounded-[4px] text-xs font-semibold border transition ${platform === pl
+                      ? 'bg-forest text-ivory border-ink'
+                      : 'bg-ivory text-ink border-rule hover:bg-ledger'
+                      }`}
                   >
                     {pl}
                   </button>
@@ -198,9 +197,8 @@ export default function ContentPage() {
                   <button
                     key={item.id}
                     onClick={() => setCurrent(item)}
-                    className={`w-full text-left py-2.5 px-2 transition ${
-                      current?.id === item.id ? 'bg-ledger font-semibold' : 'hover:bg-paper'
-                    }`}
+                    className={`w-full text-left py-2.5 px-2 transition ${current?.id === item.id ? 'bg-ledger font-semibold' : 'hover:bg-paper'
+                      }`}
                   >
                     <div className="text-xs text-ink truncate">{item.product_name}</div>
                     <div className="text-[11px] text-muted">

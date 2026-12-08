@@ -1,15 +1,18 @@
 import unittest
+
 from app import create_app
 from extensions import db
 
 
 class MarketMateAPITestCase(unittest.TestCase):
     def setUp(self):
-        self.app = create_app({
-            "TESTING": True,
-            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-            "SECRET_KEY": "test-secret",
-        })
+        self.app = create_app(
+            {
+                "TESTING": True,
+                "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                "SECRET_KEY": "test-secret",
+            }
+        )
         self.client = self.app.test_client()
 
     def tearDown(self):
@@ -18,16 +21,19 @@ class MarketMateAPITestCase(unittest.TestCase):
             db.drop_all()
 
     def _register(self, email="owner@shop.in", password="password123", biz="Test Bakery"):
-        return self.client.post("/api/auth/register", json={
-            "email": email,
-            "password": password,
-            "owner_name": "Priya",
-            "business_name": biz,
-            "business_type": "Home Business",
-            "location": "Pune",
-            "starter_product": "Mango Cake",
-            "starter_price": 450,
-        })
+        return self.client.post(
+            "/api/auth/register",
+            json={
+                "email": email,
+                "password": password,
+                "owner_name": "Priya",
+                "business_name": biz,
+                "business_type": "Home Business",
+                "location": "Pune",
+                "starter_product": "Mango Cake",
+                "starter_price": 450,
+            },
+        )
 
     def test_health_and_demo_seed(self):
         res = self.client.get("/api/health")
@@ -41,20 +47,28 @@ class MarketMateAPITestCase(unittest.TestCase):
         self.assertGreaterEqual(len(payload["business"]["products"]), 4)
 
     def test_register_validation_and_login(self):
-        bad_email = self.client.post("/api/auth/register", json={
-            "email": "not-an-email", "password": "password123", "business_name": "Shop"
-        })
+        bad_email = self.client.post(
+            "/api/auth/register",
+            json={"email": "not-an-email", "password": "password123", "business_name": "Shop"},
+        )
         self.assertEqual(bad_email.status_code, 400)
 
-        short_pw = self.client.post("/api/auth/register", json={
-            "email": "a@b.com", "password": "123", "business_name": "Shop"
-        })
+        short_pw = self.client.post(
+            "/api/auth/register",
+            json={"email": "a@b.com", "password": "123", "business_name": "Shop"},
+        )
         self.assertEqual(short_pw.status_code, 400)
 
-        bad_price = self.client.post("/api/auth/register", json={
-            "email": "a@b.com", "password": "password123", "business_name": "Shop",
-            "starter_product": "Tea", "starter_price": "abc"
-        })
+        bad_price = self.client.post(
+            "/api/auth/register",
+            json={
+                "email": "a@b.com",
+                "password": "password123",
+                "business_name": "Shop",
+                "starter_product": "Tea",
+                "starter_price": "abc",
+            },
+        )
         self.assertEqual(bad_price.status_code, 400)
 
         ok = self._register()
@@ -63,9 +77,9 @@ class MarketMateAPITestCase(unittest.TestCase):
         dup = self._register()
         self.assertEqual(dup.status_code, 409)
 
-        login_ok = self.client.post("/api/auth/login", json={
-            "email": "owner@shop.in", "password": "password123"
-        })
+        login_ok = self.client.post(
+            "/api/auth/login", json={"email": "owner@shop.in", "password": "password123"}
+        )
         self.assertEqual(login_ok.status_code, 200)
 
     def test_cross_tenant_isolation(self):
@@ -86,24 +100,32 @@ class MarketMateAPITestCase(unittest.TestCase):
         headers = {"Authorization": f"Bearer {reg['token']}"}
 
         # Bad variation_seed rejected cleanly
-        bad_gen = self.client.post("/api/content/generate", json={"variation_seed": "bad"}, headers=headers)
+        bad_gen = self.client.post(
+            "/api/content/generate", json={"variation_seed": "bad"}, headers=headers
+        )
         self.assertEqual(bad_gen.status_code, 400)
 
-        gen = self.client.post("/api/content/generate", json={
-            "product_name": "Mango Cake", "platform": "WhatsApp", "tone": "Warm & Friendly"
-        }, headers=headers)
+        gen = self.client.post(
+            "/api/content/generate",
+            json={"product_name": "Mango Cake", "platform": "WhatsApp", "tone": "Warm & Friendly"},
+            headers=headers,
+        )
         self.assertEqual(gen.status_code, 201)
         self.assertEqual(len(gen.get_json()["content"]["captions"]), 3)
 
         # Suggest & save 7-day campaign
-        sug = self.client.post("/api/campaigns/suggest", json={
-            "product_name": "Mango Cake", "campaign_type": "festival"
-        }, headers=headers).get_json()["suggestion"]
+        sug = self.client.post(
+            "/api/campaigns/suggest",
+            json={"product_name": "Mango Cake", "campaign_type": "festival"},
+            headers=headers,
+        ).get_json()["suggestion"]
         self.assertEqual(len(sug["plan"]), 7)
 
-        bad_save = self.client.post("/api/campaigns", json={
-            "title": "Bad", "product_name": "Mango Cake", "plan": "not-a-list"
-        }, headers=headers)
+        bad_save = self.client.post(
+            "/api/campaigns",
+            json={"title": "Bad", "product_name": "Mango Cake", "plan": "not-a-list"},
+            headers=headers,
+        )
         self.assertEqual(bad_save.status_code, 400)
 
         saved = self.client.post("/api/campaigns", json=sug, headers=headers)
@@ -124,13 +146,23 @@ class MarketMateAPITestCase(unittest.TestCase):
         self.assertFalse(tog.get_json()["offer"]["is_active"])
 
         # Analytics update & insights
-        upd = self.client.put(f"/api/analytics/{cid}", json={
-            "reach": 2500, "clicks": 175, "engagement": 310, "conversions": 42, "revenue": 18900
-        }, headers=headers)
+        upd = self.client.put(
+            f"/api/analytics/{cid}",
+            json={
+                "reach": 2500,
+                "clicks": 175,
+                "engagement": 310,
+                "conversions": 42,
+                "revenue": 18900,
+            },
+            headers=headers,
+        )
         self.assertEqual(upd.status_code, 200)
         self.assertEqual(upd.get_json()["analytics"]["ctr"], 7.0)
 
-        ins = self.client.post("/api/analytics/insights", json={"campaign_id": cid}, headers=headers)
+        ins = self.client.post(
+            "/api/analytics/insights", json={"campaign_id": cid}, headers=headers
+        )
         self.assertEqual(ins.status_code, 201)
         self.assertGreaterEqual(len(ins.get_json()["report"]["suggestions"]), 3)
 

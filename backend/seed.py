@@ -1,18 +1,20 @@
 import json
+
 from sqlalchemy.exc import IntegrityError
-from werkzeug.security import generate_password_hash
+
 from extensions import db
 from models import (
-    User,
     Business,
-    Product,
-    GeneratedContent,
     Campaign,
     CampaignAnalytics,
     CustomerSegment,
-    Offer,
+    GeneratedContent,
     ImprovementReport,
+    Offer,
+    Product,
+    User,
 )
+from routes.auth_utils import hash_password
 
 
 def seed_demo_data():
@@ -22,7 +24,7 @@ def seed_demo_data():
 
     user = User(
         email="demo@marketmate.ai",
-        password_hash=generate_password_hash("demo123"),
+        password_hash=hash_password("demo123"),
         owner_name="Aarav Sharma",
     )
     db.session.add(user)
@@ -73,15 +75,25 @@ def seed_demo_data():
             product_name="Hazelnut Cold Brew",
             platform="WhatsApp",
             tone="Warm & Friendly",
-            captions_json=json.dumps([
-                "Beat the 3 PM Indiranagar heat with our 18-hour Hazelnut Cold Brew (₹215). Reply ORDER and we will keep one chilled for your pickup.",
-                "Fresh batch of Hazelnut Cold Brew just went into the chiller on 12th Main. Drop in before 6 PM or message us for takeaway.",
-                "Skip the instant coffee today—swing by Demo Café for a slow-steeped Hazelnut Cold Brew and pair it with a warm croissant.",
-            ]),
-            hashtags_json=json.dumps([
-                "#DemoCafe", "#HazelnutColdBrew", "#Indiranagar", "#BengaluruCoffee",
-                "#12thMain", "#LocalCafe", "#ColdBrew", "#NeighborhoodSpot",
-            ]),
+            captions_json=json.dumps(
+                [
+                    "Beat the 3 PM Indiranagar heat with our 18-hour Hazelnut Cold Brew (₹215). Reply ORDER and we will keep one chilled for your pickup.",
+                    "Fresh batch of Hazelnut Cold Brew just went into the chiller on 12th Main. Drop in before 6 PM or message us for takeaway.",
+                    "Skip the instant coffee today—swing by Demo Café for a slow-steeped Hazelnut Cold Brew and pair it with a warm croissant.",
+                ]
+            ),
+            hashtags_json=json.dumps(
+                [
+                    "#DemoCafe",
+                    "#HazelnutColdBrew",
+                    "#Indiranagar",
+                    "#BengaluruCoffee",
+                    "#12thMain",
+                    "#LocalCafe",
+                    "#ColdBrew",
+                    "#NeighborhoodSpot",
+                ]
+            ),
             promo_text="Drop by Demo Café on 12th Main before 6 PM and mention BREW14 for ₹30 off any Hazelnut Cold Brew.",
             ai_mode="smart_fallback",
         ),
@@ -97,13 +109,48 @@ def seed_demo_data():
             "summary": "Convert 12:30–3 PM weekday footfall on 12th Main with a quick Panini + Cold Brew combo promoted on WhatsApp and Instagram.",
             "status": "Active",
             "plan": [
-                {"day": 1, "channel": "Instagram", "post_idea": "Short grill-press video of Peri-Peri Paneer Panini with ₹395 lunch combo price.", "timing": "11:30 AM"},
-                {"day": 2, "channel": "WhatsApp", "post_idea": "Send 11 AM lunch broadcast to neighborhood office regulars with pre-order reply.", "timing": "11:00 AM"},
-                {"day": 3, "channel": "Facebook", "post_idea": "Photo post showing seating, Wi-Fi speed, and Friday lunch rush menu.", "timing": "12:15 PM"},
-                {"day": 4, "channel": "Instagram", "post_idea": "Story poll: 'Spicy Panini or Chocolate Croissant for your 3 PM break?'", "timing": "2:30 PM"},
-                {"day": 5, "channel": "In-Store", "post_idea": "Counter card offering ₹40 off next visit when ordering Friday lunch combo.", "timing": "12:00 PM"},
-                {"day": 6, "channel": "WhatsApp", "post_idea": "Saturday brunch reminder status with direct takeaway menu card.", "timing": "9:45 AM"},
-                {"day": 7, "channel": "Instagram", "post_idea": "Customer counter photo recap & announce next week's combo hours.", "timing": "5:30 PM"},
+                {
+                    "day": 1,
+                    "channel": "Instagram",
+                    "post_idea": "Short grill-press video of Peri-Peri Paneer Panini with ₹395 lunch combo price.",
+                    "timing": "11:30 AM",
+                },
+                {
+                    "day": 2,
+                    "channel": "WhatsApp",
+                    "post_idea": "Send 11 AM lunch broadcast to neighborhood office regulars with pre-order reply.",
+                    "timing": "11:00 AM",
+                },
+                {
+                    "day": 3,
+                    "channel": "Facebook",
+                    "post_idea": "Photo post showing seating, Wi-Fi speed, and Friday lunch rush menu.",
+                    "timing": "12:15 PM",
+                },
+                {
+                    "day": 4,
+                    "channel": "Instagram",
+                    "post_idea": "Story poll: 'Spicy Panini or Chocolate Croissant for your 3 PM break?'",
+                    "timing": "2:30 PM",
+                },
+                {
+                    "day": 5,
+                    "channel": "In-Store",
+                    "post_idea": "Counter card offering ₹40 off next visit when ordering Friday lunch combo.",
+                    "timing": "12:00 PM",
+                },
+                {
+                    "day": 6,
+                    "channel": "WhatsApp",
+                    "post_idea": "Saturday brunch reminder status with direct takeaway menu card.",
+                    "timing": "9:45 AM",
+                },
+                {
+                    "day": 7,
+                    "channel": "Instagram",
+                    "post_idea": "Customer counter photo recap & announce next week's combo hours.",
+                    "timing": "5:30 PM",
+                },
             ],
             "analytics": {
                 "reach": 4837,
@@ -135,13 +182,48 @@ def seed_demo_data():
             "summary": "Fill quiet 3–6 PM tables by offering student ID combos and stamp-card perks shared via Instagram Stories.",
             "status": "Active",
             "plan": [
-                {"day": 1, "channel": "Instagram", "post_idea": "Reel showing quiet corner tables + ₹215 Cold Brew under afternoon sun.", "timing": "3:15 PM"},
-                {"day": 2, "channel": "In-Store", "post_idea": "Table sticker: 'College ID gets 15% off between 3 PM and 6 PM'.", "timing": "3:00 PM"},
-                {"day": 3, "channel": "WhatsApp", "post_idea": "Broadcast 'Bring 2 classmates, get 1 Croissant free' afternoon message.", "timing": "2:45 PM"},
-                {"day": 4, "channel": "Instagram", "post_idea": "Story countdown to Friday afternoon BOGO Cold Brew hour.", "timing": "4:30 PM"},
-                {"day": 5, "channel": "Facebook", "post_idea": "Post neighborhood study-table guide mentioning power sockets & Wi-Fi.", "timing": "1:30 PM"},
-                {"day": 6, "channel": "Instagram", "post_idea": "Repost 4 student café stories tagging Demo Café.", "timing": "5:45 PM"},
-                {"day": 7, "channel": "WhatsApp", "post_idea": "Message stamp-card holders with 1-tap reminder for 5th free drink.", "timing": "6:15 PM"},
+                {
+                    "day": 1,
+                    "channel": "Instagram",
+                    "post_idea": "Reel showing quiet corner tables + ₹215 Cold Brew under afternoon sun.",
+                    "timing": "3:15 PM",
+                },
+                {
+                    "day": 2,
+                    "channel": "In-Store",
+                    "post_idea": "Table sticker: 'College ID gets 15% off between 3 PM and 6 PM'.",
+                    "timing": "3:00 PM",
+                },
+                {
+                    "day": 3,
+                    "channel": "WhatsApp",
+                    "post_idea": "Broadcast 'Bring 2 classmates, get 1 Croissant free' afternoon message.",
+                    "timing": "2:45 PM",
+                },
+                {
+                    "day": 4,
+                    "channel": "Instagram",
+                    "post_idea": "Story countdown to Friday afternoon BOGO Cold Brew hour.",
+                    "timing": "4:30 PM",
+                },
+                {
+                    "day": 5,
+                    "channel": "Facebook",
+                    "post_idea": "Post neighborhood study-table guide mentioning power sockets & Wi-Fi.",
+                    "timing": "1:30 PM",
+                },
+                {
+                    "day": 6,
+                    "channel": "Instagram",
+                    "post_idea": "Repost 4 student café stories tagging Demo Café.",
+                    "timing": "5:45 PM",
+                },
+                {
+                    "day": 7,
+                    "channel": "WhatsApp",
+                    "post_idea": "Message stamp-card holders with 1-tap reminder for 5th free drink.",
+                    "timing": "6:15 PM",
+                },
             ],
             "analytics": {
                 "reach": 3284,
@@ -173,13 +255,48 @@ def seed_demo_data():
             "summary": "Drive pre-booked takeaway Brunch Boxes across Indiranagar using WhatsApp broadcasts and limited-batch countdowns.",
             "status": "Completed",
             "plan": [
-                {"day": 1, "channel": "Instagram", "post_idea": "Close-up packing Reel of the ₹635 Brunch Box with festive ribbon.", "timing": "6:00 PM"},
-                {"day": 2, "channel": "Facebook", "post_idea": "Family brunch box post for weekend house visits with pickup phone number.", "timing": "11:15 AM"},
-                {"day": 3, "channel": "WhatsApp", "post_idea": "Pre-order broadcast: 'Reserve your Sunday Brunch Box before 8 PM Friday'.", "timing": "4:45 PM"},
-                {"day": 4, "channel": "Instagram", "post_idea": "Story update: 'Only 14 takeaway boxes left for Saturday morning'.", "timing": "7:15 PM"},
-                {"day": 5, "channel": "WhatsApp", "post_idea": "Morning pickup slot confirmation & quick add-on croissant prompt.", "timing": "9:15 AM"},
-                {"day": 6, "channel": "In-Store", "post_idea": "Slip handwritten ₹50 next-visit voucher inside every Brunch Box.", "timing": "All Day"},
-                {"day": 7, "channel": "Instagram", "post_idea": "Thank-you post with Sunday sold-out board & waitlist link.", "timing": "4:30 PM"},
+                {
+                    "day": 1,
+                    "channel": "Instagram",
+                    "post_idea": "Close-up packing Reel of the ₹635 Brunch Box with festive ribbon.",
+                    "timing": "6:00 PM",
+                },
+                {
+                    "day": 2,
+                    "channel": "Facebook",
+                    "post_idea": "Family brunch box post for weekend house visits with pickup phone number.",
+                    "timing": "11:15 AM",
+                },
+                {
+                    "day": 3,
+                    "channel": "WhatsApp",
+                    "post_idea": "Pre-order broadcast: 'Reserve your Sunday Brunch Box before 8 PM Friday'.",
+                    "timing": "4:45 PM",
+                },
+                {
+                    "day": 4,
+                    "channel": "Instagram",
+                    "post_idea": "Story update: 'Only 14 takeaway boxes left for Saturday morning'.",
+                    "timing": "7:15 PM",
+                },
+                {
+                    "day": 5,
+                    "channel": "WhatsApp",
+                    "post_idea": "Morning pickup slot confirmation & quick add-on croissant prompt.",
+                    "timing": "9:15 AM",
+                },
+                {
+                    "day": 6,
+                    "channel": "In-Store",
+                    "post_idea": "Slip handwritten ₹50 next-visit voucher inside every Brunch Box.",
+                    "timing": "All Day",
+                },
+                {
+                    "day": 7,
+                    "channel": "Instagram",
+                    "post_idea": "Thank-you post with Sunday sold-out board & waitlist link.",
+                    "timing": "4:30 PM",
+                },
             ],
             "analytics": {
                 "reach": 5912,
@@ -328,36 +445,38 @@ def seed_demo_data():
         campaign_id=None,
         worked_summary="'Diwali weekend push' delivered ₹34,190 in revenue with WhatsApp driving 44% of conversions. Friday lunch rush posts also hit a healthy 6.2% CTR among nearby office workers.",
         didnt_work_summary="Facebook accounted for only 14% of clicks across all three campaigns, and Tuesday morning static graphics saw less than half the engagement of afternoon Reels.",
-        suggestions_json=json.dumps([
-            {
-                "category": "Best Posting Time",
-                "priority": "High",
-                "title": "Send WhatsApp lunch promos at 11:15 AM sharp",
-                "action": "Office regulars decide lunch before 11:45 AM. Move your Friday combo broadcast 45 minutes earlier.",
-                "expected_lift": "+21% lunch clicks",
-            },
-            {
-                "category": "Weak Channel",
-                "priority": "High",
-                "title": "Shift Facebook effort into WhatsApp Status",
-                "action": "Facebook averaged 14% traffic share. Reuse those Brunch Box photos directly on WhatsApp Status with a 'Reply BOX' CTA.",
-                "expected_lift": "+24% weekend pre-orders",
-            },
-            {
-                "category": "Offer Tweak",
-                "priority": "Medium",
-                "title": "Add ₹249 floor on first-order 14% code",
-                "action": "Require a coffee + pastry pairing on NAMASTE14 so single croissant orders keep healthy margins.",
-                "expected_lift": "+15% net margin",
-            },
-            {
-                "category": "Content Angle",
-                "priority": "Medium",
-                "title": "Put street name & INR price in line one",
-                "action": "Start captions with '12th Main Indiranagar • ₹390 Lunch Combo' so local scrollers spot value immediately.",
-                "expected_lift": "+13% local CTR",
-            },
-        ]),
+        suggestions_json=json.dumps(
+            [
+                {
+                    "category": "Best Posting Time",
+                    "priority": "High",
+                    "title": "Send WhatsApp lunch promos at 11:15 AM sharp",
+                    "action": "Office regulars decide lunch before 11:45 AM. Move your Friday combo broadcast 45 minutes earlier.",
+                    "expected_lift": "+21% lunch clicks",
+                },
+                {
+                    "category": "Weak Channel",
+                    "priority": "High",
+                    "title": "Shift Facebook effort into WhatsApp Status",
+                    "action": "Facebook averaged 14% traffic share. Reuse those Brunch Box photos directly on WhatsApp Status with a 'Reply BOX' CTA.",
+                    "expected_lift": "+24% weekend pre-orders",
+                },
+                {
+                    "category": "Offer Tweak",
+                    "priority": "Medium",
+                    "title": "Add ₹249 floor on first-order 14% code",
+                    "action": "Require a coffee + pastry pairing on NAMASTE14 so single croissant orders keep healthy margins.",
+                    "expected_lift": "+15% net margin",
+                },
+                {
+                    "category": "Content Angle",
+                    "priority": "Medium",
+                    "title": "Put street name & INR price in line one",
+                    "action": "Start captions with '12th Main Indiranagar • ₹390 Lunch Combo' so local scrollers spot value immediately.",
+                    "expected_lift": "+13% local CTR",
+                },
+            ]
+        ),
         ai_mode="smart_fallback",
     )
     db.session.add(report)

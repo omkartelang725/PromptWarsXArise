@@ -1,115 +1,114 @@
+"""Campaign planner routes: suggest, save, list, update, and delete."""
+
+from __future__ import annotations
+
 import json
-from flask import Blueprint, request, jsonify, g
+
+from flask import Blueprint, g, jsonify, request
 from sqlalchemy.orm import joinedload
-from extensions import db
+
+from extensions import db, limiter
 from models import Campaign, CampaignAnalytics
 from routes.auth_utils import require_auth
-from routes.rate_limit import rate_limit
+from schemas import (
+    CampaignCreateSchema,
+    CampaignSuggestSchema,
+    CampaignUpdateSchema,
+    parse_json_body,
+)
 from services.ai_service import suggest_campaign
 
 campaigns_bp = Blueprint("campaigns", __name__, url_prefix="/api/campaigns")
 
 
-def _normalize_plan(plan):
-    if not isinstance(plan, list):
-        return None
-    normalized = []
-    for idx, step in enumerate(plan[:14], start=1):
-        if not isinstance(step, dict):
-            return None
-        normalized.append({
-            "day": int(step.get("day", idx)),
-            "channel": str(step.get("channel", "Instagram")).strip() or "Instagram",
-            "post_idea": str(step.get("post_idea", "")).strip(),
-            "timing": str(step.get("timing", "6:00 PM")).strip() or "6:00 PM",
-        })
-    return normalized
-
-
 @campaigns_bp.get("")
 @require_auth
 def list_campaigns():
-    campaigns = (
+    """List campaigns for the current business with eager-loaded analytics and pagination."""
+    page = max(1, request.args.get("page", 1, type=int))
+    per_page = min(50, max(1, request.args.get("per_page", 20, type=int)))
+    pagination = (
         Campaign.query.options(joinedload(Campaign.analytics))
         .filter_by(business_id=g.current_business.id)
         .order_by(Campaign.created_at.desc())
-        .all()
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
-    return jsonify({"campaigns": [c.to_dict() for c in campaigns]})
+    return jsonify(
+        {
+            "campaigns": [c.to_dict() for c in pagination.items],
+            "pagination": {
+                "page": page,
+                "per_page": per_page,
+                "total": pagination.total,
+                "pages": pagination.pages,
+            },
+        }
+    )
 
 
 @campaigns_bp.post("/suggest")
 @require_auth
-@rate_limit(max_calls=25, window_seconds=60)
+@limiter.limit("25 per minute")
 def suggest():
-    data = request.get_json(silent=True) or {}
-    product_name = (data.get("product_name") or "").strip()
-    audience = (data.get("target_audience") or g.current_business.target_audience).strip()
-    campaign_type = (data.get("campaign_type") or "launch").strip()
+    """Generate a 7-day marketing campaign suggestion via Gemini or fallback."""
+    payload, err = parse_json_body(CampaignSuggestSchema)
+    if err:
+        return err
 
+    product_name = payload.product_name
     if not product_name:
         if g.current_business.products:
             product_name = g.current_business.products[0].name
         else:
-            product_name = g.current_business.name + " Special"
+            product_name = f"{g.current_business.name} Special"
+
+    audience = payload.target_audience or g.current_business.target_audience
 
     suggestion, ai_mode = suggest_campaign(
         g.current_business,
         product_name=product_name,
         audience=audience,
-        campaign_type=campaign_type,
+        campaign_type=payload.campaign_type,
     )
-    return jsonify({
-        "suggestion": {
-            "title": suggestion["title"],
-            "campaign_type": campaign_type,
-            "product_name": product_name,
-            "target_audience": audience,
-            "summary": suggestion["summary"],
-            "plan": suggestion["plan"],
-            "ai_mode": ai_mode,
+    return jsonify(
+        {
+            "suggestion": {
+                "title": suggestion["title"],
+                "campaign_type": payload.campaign_type,
+                "product_name": product_name,
+                "target_audience": audience,
+                "summary": suggestion["summary"],
+                "plan": suggestion["plan"],
+                "ai_mode": ai_mode,
+            }
         }
-    })
+    )
 
 
 @campaigns_bp.post("")
 @require_auth
 def save_campaign():
-    data = request.get_json(silent=True) or {}
-    title = (data.get("title") or "").strip()
-    product_name = (data.get("product_name") or "").strip()
-    audience = (data.get("target_audience") or g.current_business.target_audience).strip()
-    campaign_type = (data.get("campaign_type") or "launch").strip()
-    summary = (data.get("summary") or "").strip()
-    status = (data.get("status") or "Active").strip()
+    """Save a campaign and initialize baseline analytics."""
+    payload, err = parse_json_body(CampaignCreateSchema)
+    if err:
+        return err
 
-    if status not in ("Active", "Draft", "Completed"):
-        status = "Active"
-
-    if not title or not product_name:
-        return jsonify({"error": "Campaign title and product name are required."}), 400
-
-    try:
-        plan = _normalize_plan(data.get("plan") if "plan" in data else [])
-    except (ValueError, TypeError):
-        plan = None
-    if plan is None:
-        return jsonify({"error": "Campaign plan must be a list of daily steps."}), 400
+    audience = payload.target_audience or g.current_business.target_audience
+    plan_dicts = [step.model_dump() for step in payload.plan]
 
     campaign = Campaign(
         business_id=g.current_business.id,
-        title=title,
-        campaign_type=campaign_type,
-        product_name=product_name,
+        title=payload.title,
+        campaign_type=payload.campaign_type,
+        product_name=payload.product_name,
         target_audience=audience,
-        summary=summary,
-        status=status,
-        plan_json=json.dumps(plan),
+        summary=payload.summary,
+        status=payload.status,
+        plan_json=json.dumps(plan_dicts),
     )
     db.session.add(campaign)
     db.session.flush()
 
-    # Initialize baseline analytics row so newly saved campaigns immediately appear in Analytics
     analytics = CampaignAnalytics(
         campaign_id=campaign.id,
         reach=1200,
@@ -117,15 +116,24 @@ def save_campaign():
         engagement=165,
         conversions=18,
         revenue=4500,
-        channel_breakdown_json=json.dumps([
-            {"name": "Instagram", "value": 50},
-            {"name": "WhatsApp", "value": 32},
-            {"name": "Facebook", "value": 18},
-        ]),
-        daily_trend_json=json.dumps([
-            {"day": f"Day {i}", "reach": 140 + i * 15, "clicks": 10 + i * 2, "revenue": 450 + i * 80}
-            for i in range(1, 8)
-        ]),
+        channel_breakdown_json=json.dumps(
+            [
+                {"name": "Instagram", "value": 50},
+                {"name": "WhatsApp", "value": 32},
+                {"name": "Facebook", "value": 18},
+            ]
+        ),
+        daily_trend_json=json.dumps(
+            [
+                {
+                    "day": f"Day {i}",
+                    "reach": 140 + i * 15,
+                    "clicks": 10 + i * 2,
+                    "revenue": 450 + i * 80,
+                }
+                for i in range(1, 8)
+            ]
+        ),
     )
     db.session.add(analytics)
     db.session.commit()
@@ -134,24 +142,22 @@ def save_campaign():
 
 @campaigns_bp.patch("/<int:campaign_id>")
 @require_auth
-def update_campaign(campaign_id):
+def update_campaign(campaign_id: int):
+    """Update status, title, or plan of an owned campaign."""
     campaign = Campaign.query.filter_by(id=campaign_id, business_id=g.current_business.id).first()
     if not campaign:
         return jsonify({"error": "Campaign not found."}), 404
 
-    data = request.get_json(silent=True) or {}
-    if "status" in data and data["status"] in ("Active", "Draft", "Completed"):
-        campaign.status = data["status"]
-    if "title" in data and data["title"].strip():
-        campaign.title = data["title"].strip()
-    if "plan" in data:
-        try:
-            plan = _normalize_plan(data["plan"])
-        except (ValueError, TypeError):
-            plan = None
-        if plan is None:
-            return jsonify({"error": "Campaign plan must be a list of daily steps."}), 400
-        campaign.plan_json = json.dumps(plan)
+    payload, err = parse_json_body(CampaignUpdateSchema)
+    if err:
+        return err
+
+    if payload.status is not None:
+        campaign.status = payload.status
+    if payload.title is not None:
+        campaign.title = payload.title
+    if payload.plan is not None:
+        campaign.plan_json = json.dumps([step.model_dump() for step in payload.plan])
 
     db.session.commit()
     return jsonify({"campaign": campaign.to_dict()})
@@ -159,7 +165,8 @@ def update_campaign(campaign_id):
 
 @campaigns_bp.delete("/<int:campaign_id>")
 @require_auth
-def delete_campaign(campaign_id):
+def delete_campaign(campaign_id: int):
+    """Delete an owned campaign and its analytics."""
     campaign = Campaign.query.filter_by(id=campaign_id, business_id=g.current_business.id).first()
     if not campaign:
         return jsonify({"error": "Campaign not found."}), 404

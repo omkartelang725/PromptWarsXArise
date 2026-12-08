@@ -17,6 +17,7 @@ export default {
         },
         turmeric: {
           DEFAULT: '#D97706',
+          ink: '#92400E',
           light: '#FDE68A',
           soft: '#FEF3C7',
         },
