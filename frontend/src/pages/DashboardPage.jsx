@@ -42,7 +42,7 @@ export default function DashboardPage({ onNavigate }) {
     return () => {
       mounted = false;
     };
-  }, [business?.id]);
+  }, [business]);
 
   if (loading) return <LoadingSpinner label="Opening shop ledger..." />;
 

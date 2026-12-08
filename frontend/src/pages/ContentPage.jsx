@@ -25,8 +25,8 @@ export default function ContentPage() {
 
   useEffect(() => {
     if (business) {
-      if (business.products?.length && !productName) {
-        setProductName(business.products[0].name);
+      if (business.products?.length) {
+        setProductName((prev) => prev || business.products[0].name);
       }
       if (business.brand_tone) {
         setTone(business.brand_tone);
@@ -132,8 +132,8 @@ export default function ContentPage() {
             </div>
 
             <div>
-              <label className="label-caps mb-1.5">Channel</label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <span id="channel-group-label" className="label-caps mb-1.5">Channel</span>
+              <div role="group" aria-labelledby="channel-group-label" className="grid grid-cols-3 gap-1.5">
                 {PLATFORMS.map((pl) => (
                   <button
                     key={pl}

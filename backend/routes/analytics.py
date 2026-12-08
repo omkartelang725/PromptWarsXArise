@@ -1,10 +1,16 @@
+"""Analytics dashboard and AI improvement suggestions routes."""
+
+from __future__ import annotations
+
 import json
-from flask import Blueprint, request, jsonify, g
+
+from flask import Blueprint, g, jsonify, request
 from sqlalchemy.orm import joinedload
-from extensions import db
+
+from extensions import db, limiter
 from models import Campaign, CampaignAnalytics, ImprovementReport
 from routes.auth_utils import require_auth
-from routes.rate_limit import rate_limit
+from schemas import AnalyticsUpdateSchema, InsightsCreateSchema, parse_json_body
 from services.ai_service import generate_improvement_insights
 
 analytics_bp = Blueprint("analytics", __name__, url_prefix="/api/analytics")
@@ -13,6 +19,7 @@ analytics_bp = Blueprint("analytics", __name__, url_prefix="/api/analytics")
 @analytics_bp.get("")
 @require_auth
 def get_analytics():
+    """Return aggregated marketing performance analytics for the current business."""
     campaigns = (
         Campaign.query.options(joinedload(Campaign.analytics))
         .filter_by(business_id=g.current_business.id)
@@ -21,15 +28,15 @@ def get_analytics():
     )
 
     items = []
-    totals = {
+    totals: dict[str, float | int] = {
         "reach": 0,
         "clicks": 0,
         "engagement": 0,
         "conversions": 0,
         "revenue": 0.0,
     }
-    channel_totals = {}
-    daily_map = {}
+    channel_totals: dict[str, float] = {}
+    daily_map: dict[str, dict[str, int | str]] = {}
 
     for c in campaigns:
         a = c.analytics
@@ -56,70 +63,77 @@ def get_analytics():
             day = d.get("day", "Day")
             if day not in daily_map:
                 daily_map[day] = {"day": day, "reach": 0, "clicks": 0, "revenue": 0}
-            daily_map[day]["reach"] += d.get("reach", 0)
-            daily_map[day]["clicks"] += d.get("clicks", 0)
-            daily_map[day]["revenue"] += d.get("revenue", 0)
+            daily_map[day]["reach"] = int(daily_map[day]["reach"]) + int(d.get("reach", 0))
+            daily_map[day]["clicks"] = int(daily_map[day]["clicks"]) + int(d.get("clicks", 0))
+            daily_map[day]["revenue"] = int(daily_map[day]["revenue"]) + int(d.get("revenue", 0))
 
     count = len(items)
     totals["engagement_rate"] = (
-        round((totals["engagement"] / totals["reach"]) * 100, 1) if totals["reach"] else 0.0
+        round((float(totals["engagement"]) / float(totals["reach"])) * 100, 1)
+        if totals["reach"]
+        else 0.0
     )
     totals["ctr"] = (
-        round((totals["clicks"] / totals["reach"]) * 100, 1) if totals["reach"] else 0.0
+        round((float(totals["clicks"]) / float(totals["reach"])) * 100, 1)
+        if totals["reach"]
+        else 0.0
     )
 
     channel_share = [
-        {"name": k, "value": round(v / count, 1) if count else v}
-        for k, v in channel_totals.items()
+        {"name": k, "value": round(v / count, 1) if count else v} for k, v in channel_totals.items()
     ]
 
-    return jsonify({
-        "summary": totals,
-        "campaigns": items,
-        "channel_share": channel_share,
-        "daily_trend": list(daily_map.values()),
-    })
+    return jsonify(
+        {
+            "summary": totals,
+            "campaigns": items,
+            "channel_share": channel_share,
+            "daily_trend": list(daily_map.values()),
+        }
+    )
 
 
 @analytics_bp.put("/<int:campaign_id>")
 @require_auth
-def update_campaign_analytics(campaign_id):
+def update_campaign_analytics(campaign_id: int):
+    """Update performance metrics for an owned campaign."""
     campaign = Campaign.query.filter_by(id=campaign_id, business_id=g.current_business.id).first()
     if not campaign:
         return jsonify({"error": "Campaign not found."}), 404
 
-    data = request.get_json(silent=True) or {}
+    payload, err = parse_json_body(AnalyticsUpdateSchema)
+    if err:
+        return err
+
     analytics = campaign.analytics
     if not analytics:
         analytics = CampaignAnalytics(campaign_id=campaign.id)
         db.session.add(analytics)
 
-    try:
-        if "reach" in data:
-            analytics.reach = max(0, int(data["reach"]))
-        if "clicks" in data:
-            analytics.clicks = max(0, int(data["clicks"]))
-        if "engagement" in data:
-            analytics.engagement = max(0, int(data["engagement"]))
-        if "conversions" in data:
-            analytics.conversions = max(0, int(data["conversions"]))
-        if "revenue" in data:
-            analytics.revenue = max(0.0, float(data["revenue"]))
-    except (ValueError, TypeError):
-        return jsonify({"error": "Analytics metrics must be valid numbers."}), 400
+    if payload.reach is not None:
+        analytics.reach = payload.reach
+    if payload.clicks is not None:
+        analytics.clicks = payload.clicks
+    if payload.engagement is not None:
+        analytics.engagement = payload.engagement
+    if payload.conversions is not None:
+        analytics.conversions = payload.conversions
+    if payload.revenue is not None:
+        analytics.revenue = payload.revenue
 
-    # Rescale daily trend proportionally so line chart immediately reflects updated numbers
     if analytics.reach > 0:
         weights = [0.10, 0.12, 0.13, 0.16, 0.15, 0.18, 0.16]
-        analytics.daily_trend_json = json.dumps([
-            {
-                "day": f"Day {i + 1}",
-                "reach": int(round(analytics.reach * w)),
-                "clicks": int(round(analytics.clicks * w)),
-                "revenue": int(round(analytics.revenue * w)),
-            }
-            for i, w in enumerate(weights)
-        ])
+        analytics.daily_trend_json = json.dumps(
+            [
+                {
+                    "day": f"Day {i + 1}",
+                    "reach": int(round(analytics.reach * w)),
+                    "clicks": int(round(analytics.clicks * w)),
+                    "revenue": int(round(analytics.revenue * w)),
+                }
+                for i, w in enumerate(weights)
+            ]
+        )
 
     db.session.commit()
     res = analytics.to_dict()
@@ -130,34 +144,40 @@ def update_campaign_analytics(campaign_id):
 @analytics_bp.get("/insights")
 @require_auth
 def get_insights():
+    """Fetch the latest improvement report for the business or a specific campaign."""
     campaign_id = request.args.get("campaign_id", type=int)
     query = ImprovementReport.query.filter_by(business_id=g.current_business.id)
     if campaign_id:
-        report = query.filter_by(campaign_id=campaign_id).order_by(ImprovementReport.created_at.desc()).first()
+        report = (
+            query.filter_by(campaign_id=campaign_id)
+            .order_by(ImprovementReport.created_at.desc())
+            .first()
+        )
     else:
-        report = query.filter_by(campaign_id=None).order_by(ImprovementReport.created_at.desc()).first()
+        report = (
+            query.filter_by(campaign_id=None).order_by(ImprovementReport.created_at.desc()).first()
+        )
 
     return jsonify({"report": report.to_dict() if report else None})
 
 
 @analytics_bp.post("/insights")
 @require_auth
-@rate_limit(max_calls=25, window_seconds=60)
+@limiter.limit("25 per minute")
 def create_insights():
-    data = request.get_json(silent=True) or {}
-    campaign_id = data.get("campaign_id")
+    """Generate and persist AI improvement suggestions from campaign results."""
+    payload, err = parse_json_body(InsightsCreateSchema)
+    if err:
+        return err
+
     campaigns = (
         Campaign.query.options(joinedload(Campaign.analytics))
         .filter_by(business_id=g.current_business.id)
         .all()
     )
     selected = None
-    if campaign_id is not None and campaign_id != "":
-        try:
-            cid = int(campaign_id)
-        except (ValueError, TypeError):
-            return jsonify({"error": "campaign_id must be an integer."}), 400
-        selected = next((c for c in campaigns if c.id == cid), None)
+    if payload.campaign_id is not None:
+        selected = next((c for c in campaigns if c.id == payload.campaign_id), None)
         if not selected:
             return jsonify({"error": "Campaign not found."}), 404
 

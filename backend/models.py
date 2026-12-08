@@ -1,10 +1,11 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from extensions import db
 
 
 def utc_now():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class User(db.Model):
@@ -16,7 +17,9 @@ class User(db.Model):
     owner_name = db.Column(db.String(120), nullable=False, default="Business Owner")
     created_at = db.Column(db.DateTime, default=utc_now)
 
-    business = db.relationship("Business", backref="owner", uselist=False, cascade="all, delete-orphan")
+    business = db.relationship(
+        "Business", backref="owner", uselist=False, cascade="all, delete-orphan"
+    )
 
     def to_dict(self):
         return {
@@ -30,19 +33,47 @@ class Business(db.Model):
     __tablename__ = "businesses"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, unique=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), nullable=False, unique=True, index=True
+    )
     name = db.Column(db.String(150), nullable=False)
     business_type = db.Column(db.String(80), nullable=False, default="Café")
     location = db.Column(db.String(150), nullable=False, default="Indiranagar, Bengaluru")
-    target_audience = db.Column(db.String(300), nullable=False, default="College students, remote workers, neighborhood families")
+    target_audience = db.Column(
+        db.String(300),
+        nullable=False,
+        default="College students, remote workers, neighborhood families",
+    )
     brand_tone = db.Column(db.String(80), nullable=False, default="Warm & Friendly")
     created_at = db.Column(db.DateTime, default=utc_now)
 
-    products = db.relationship("Product", backref="business", cascade="all, delete-orphan", order_by="Product.id")
-    contents = db.relationship("GeneratedContent", backref="business", cascade="all, delete-orphan", order_by="GeneratedContent.created_at.desc()")
-    campaigns = db.relationship("Campaign", backref="business", cascade="all, delete-orphan", order_by="Campaign.created_at.desc()")
-    segments = db.relationship("CustomerSegment", backref="business", cascade="all, delete-orphan", order_by="CustomerSegment.size_percent.desc()")
-    offers = db.relationship("Offer", backref="business", cascade="all, delete-orphan", order_by="Offer.created_at.desc()")
+    products = db.relationship(
+        "Product", backref="business", cascade="all, delete-orphan", order_by="Product.id"
+    )
+    contents = db.relationship(
+        "GeneratedContent",
+        backref="business",
+        cascade="all, delete-orphan",
+        order_by="GeneratedContent.created_at.desc()",
+    )
+    campaigns = db.relationship(
+        "Campaign",
+        backref="business",
+        cascade="all, delete-orphan",
+        order_by="Campaign.created_at.desc()",
+    )
+    segments = db.relationship(
+        "CustomerSegment",
+        backref="business",
+        cascade="all, delete-orphan",
+        order_by="CustomerSegment.size_percent.desc()",
+    )
+    offers = db.relationship(
+        "Offer",
+        backref="business",
+        cascade="all, delete-orphan",
+        order_by="Offer.created_at.desc()",
+    )
 
     def to_dict(self):
         return {
@@ -61,7 +92,7 @@ class Product(db.Model):
     __tablename__ = "products"
 
     id = db.Column(db.Integer, primary_key=True)
-    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False, index=True)
     name = db.Column(db.String(150), nullable=False)
     price = db.Column(db.Float, nullable=False, default=0.0)
     description = db.Column(db.Text, nullable=False, default="")
@@ -81,7 +112,7 @@ class GeneratedContent(db.Model):
     __tablename__ = "generated_contents"
 
     id = db.Column(db.Integer, primary_key=True)
-    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False, index=True)
     product_name = db.Column(db.String(150), nullable=False)
     platform = db.Column(db.String(50), nullable=False)
     tone = db.Column(db.String(80), nullable=False)
@@ -89,7 +120,7 @@ class GeneratedContent(db.Model):
     hashtags_json = db.Column(db.Text, nullable=False)
     promo_text = db.Column(db.Text, nullable=False)
     ai_mode = db.Column(db.String(40), nullable=False, default="smart_fallback")
-    created_at = db.Column(db.DateTime, default=utc_now)
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
 
     def to_dict(self):
         return {
@@ -110,7 +141,7 @@ class Campaign(db.Model):
     __tablename__ = "campaigns"
 
     id = db.Column(db.Integer, primary_key=True)
-    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False, index=True)
     title = db.Column(db.String(180), nullable=False)
     campaign_type = db.Column(db.String(50), nullable=False, default="launch")
     product_name = db.Column(db.String(150), nullable=False)
@@ -120,7 +151,9 @@ class Campaign(db.Model):
     plan_json = db.Column(db.Text, nullable=False, default="[]")
     created_at = db.Column(db.DateTime, default=utc_now)
 
-    analytics = db.relationship("CampaignAnalytics", backref="campaign", uselist=False, cascade="all, delete-orphan")
+    analytics = db.relationship(
+        "CampaignAnalytics", backref="campaign", uselist=False, cascade="all, delete-orphan"
+    )
 
     def to_dict(self):
         return {
@@ -142,7 +175,9 @@ class CampaignAnalytics(db.Model):
     __tablename__ = "campaign_analytics"
 
     id = db.Column(db.Integer, primary_key=True)
-    campaign_id = db.Column(db.Integer, db.ForeignKey("campaigns.id"), nullable=False, unique=True)
+    campaign_id = db.Column(
+        db.Integer, db.ForeignKey("campaigns.id"), nullable=False, unique=True, index=True
+    )
     reach = db.Column(db.Integer, nullable=False, default=0)
     clicks = db.Column(db.Integer, nullable=False, default=0)
     engagement = db.Column(db.Integer, nullable=False, default=0)
@@ -175,7 +210,7 @@ class CustomerSegment(db.Model):
     __tablename__ = "customer_segments"
 
     id = db.Column(db.Integer, primary_key=True)
-    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False, index=True)
     name = db.Column(db.String(120), nullable=False)
     size_percent = db.Column(db.Integer, nullable=False, default=25)
     estimated_count = db.Column(db.Integer, nullable=False, default=150)
@@ -203,7 +238,7 @@ class Offer(db.Model):
     __tablename__ = "offers"
 
     id = db.Column(db.Integer, primary_key=True)
-    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False, index=True)
     title = db.Column(db.String(150), nullable=False)
     offer_type = db.Column(db.String(60), nullable=False)
     target_segment = db.Column(db.String(120), nullable=False)
@@ -233,13 +268,13 @@ class ImprovementReport(db.Model):
     __tablename__ = "improvement_reports"
 
     id = db.Column(db.Integer, primary_key=True)
-    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False)
-    campaign_id = db.Column(db.Integer, db.ForeignKey("campaigns.id"), nullable=True)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"), nullable=False, index=True)
+    campaign_id = db.Column(db.Integer, db.ForeignKey("campaigns.id"), nullable=True, index=True)
     worked_summary = db.Column(db.Text, nullable=False)
     didnt_work_summary = db.Column(db.Text, nullable=False)
     suggestions_json = db.Column(db.Text, nullable=False, default="[]")
     ai_mode = db.Column(db.String(40), nullable=False, default="smart_fallback")
-    created_at = db.Column(db.DateTime, default=utc_now)
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
 
     def to_dict(self):
         return {

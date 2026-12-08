@@ -1,69 +1,54 @@
-import re
-from flask import Blueprint, request, jsonify, g
-from werkzeug.security import generate_password_hash, check_password_hash
-from extensions import db
-from models import User, Business, Product
-from routes.auth_utils import create_token, require_auth
-from routes.rate_limit import rate_limit
+"""Authentication routes: register, login, demo auto-login, and current user."""
+
+from __future__ import annotations
+
+from flask import Blueprint, g, jsonify
+
+from extensions import db, limiter
+from models import Business, Product, User
+from routes.auth_utils import create_token, hash_password, require_auth, verify_password
+from schemas import LoginSchema, RegisterSchema, parse_json_body
+from seed import seed_demo_data
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 @auth_bp.post("/register")
-@rate_limit(max_calls=15, window_seconds=60)
+@limiter.limit("15 per minute")
 def register():
-    data = request.get_json(silent=True) or {}
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
-    owner_name = (data.get("owner_name") or "Business Owner").strip()
-    business_name = (data.get("business_name") or "").strip()
-    business_type = (data.get("business_type") or "Local Shop").strip()
-    location = (data.get("location") or "Bengaluru").strip()
+    """Register a new business owner account and return a JWT."""
+    payload, err = parse_json_body(RegisterSchema)
+    if err:
+        return err
 
-    if not email or not password or not business_name:
-        return jsonify({"error": "Email, password, and business name are required."}), 400
-    if not EMAIL_RE.match(email):
-        return jsonify({"error": "Please enter a valid email address."}), 400
-    if len(password) < 6:
-        return jsonify({"error": "Password must be at least 6 characters."}), 400
-
-    if User.query.filter_by(email=email).first():
+    if User.query.filter_by(email=str(payload.email)).first():
         return jsonify({"error": "An account with this email already exists."}), 409
 
-    starter_product = (data.get("starter_product") or "").strip()
-    starter_price = 199.0
-    if starter_product and "starter_price" in data and data.get("starter_price") not in (None, ""):
-        try:
-            starter_price = max(0.0, float(data.get("starter_price")))
-        except (ValueError, TypeError):
-            return jsonify({"error": "Starter price must be a valid number."}), 400
-
     user = User(
-        email=email,
-        password_hash=generate_password_hash(password),
-        owner_name=owner_name,
+        email=str(payload.email),
+        password_hash=hash_password(payload.password),
+        owner_name=payload.owner_name or "Business Owner",
     )
     db.session.add(user)
     db.session.flush()
 
     business = Business(
         user_id=user.id,
-        name=business_name,
-        business_type=business_type,
-        location=location,
+        name=payload.business_name,
+        business_type=payload.business_type,
+        location=payload.location,
         target_audience="Local shoppers and neighborhood regulars",
         brand_tone="Warm & Friendly",
     )
     db.session.add(business)
     db.session.flush()
 
-    if starter_product:
+    if payload.starter_product:
         db.session.add(
             Product(
                 business_id=business.id,
-                name=starter_product,
-                price=starter_price,
+                name=payload.starter_product,
+                price=payload.starter_price,
                 description="Signature offering",
             )
         )
@@ -71,52 +56,68 @@ def register():
     db.session.commit()
 
     token = create_token(user.id)
-    return jsonify({
-        "token": token,
-        "user": user.to_dict(),
-        "business": business.to_dict(),
-    }), 201
+    return (
+        jsonify(
+            {
+                "token": token,
+                "user": user.to_dict(),
+                "business": business.to_dict(),
+            }
+        ),
+        201,
+    )
 
 
 @auth_bp.post("/login")
-@rate_limit(max_calls=20, window_seconds=60)
+@limiter.limit("20 per minute")
 def login():
-    data = request.get_json(silent=True) or {}
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    """Authenticate an existing user with email and password."""
+    payload, err = parse_json_body(LoginSchema)
+    if err:
+        return err
 
-    user = User.query.filter_by(email=email).first()
-    if not user or not check_password_hash(user.password_hash, password):
+    user = User.query.filter_by(email=str(payload.email)).first()
+    if not user or not verify_password(payload.password, user.password_hash):
         return jsonify({"error": "Invalid email or password."}), 401
 
     business = Business.query.filter_by(user_id=user.id).first()
     token = create_token(user.id)
-    return jsonify({
-        "token": token,
-        "user": user.to_dict(),
-        "business": business.to_dict() if business else None,
-    })
+    return jsonify(
+        {
+            "token": token,
+            "user": user.to_dict(),
+            "business": business.to_dict() if business else None,
+        }
+    )
 
 
 @auth_bp.post("/demo")
-@rate_limit(max_calls=30, window_seconds=60)
+@limiter.limit("30 per minute")
 def demo_login():
+    """Log into the seeded Demo Café account, auto-seeding if needed."""
     user = User.query.filter_by(email="demo@marketmate.ai").first()
     if not user:
-        return jsonify({"error": "Demo account not seeded."}), 404
+        user = seed_demo_data()
+    if not user:
+        return jsonify({"error": "Demo account unavailable."}), 500
     business = Business.query.filter_by(user_id=user.id).first()
     token = create_token(user.id)
-    return jsonify({
-        "token": token,
-        "user": user.to_dict(),
-        "business": business.to_dict(),
-    })
+    return jsonify(
+        {
+            "token": token,
+            "user": user.to_dict(),
+            "business": business.to_dict() if business else None,
+        }
+    )
 
 
 @auth_bp.get("/me")
 @require_auth
 def me():
-    return jsonify({
-        "user": g.current_user.to_dict(),
-        "business": g.current_business.to_dict(),
-    })
+    """Return the authenticated user and business profile."""
+    return jsonify(
+        {
+            "user": g.current_user.to_dict(),
+            "business": g.current_business.to_dict(),
+        }
+    )
