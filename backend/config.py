@@ -28,7 +28,9 @@ def _parse_cors_origins() -> list[str]:
 class Config:
     """Base configuration for MarketMate AI Flask API."""
 
-    SECRET_KEY: str = os.getenv("FLASK_SECRET_KEY", "marketmate-dev-secret-change-in-prod")
+    SECRET_KEY: str = os.getenv(
+        "FLASK_SECRET_KEY", "marketmate-dev-secret-key-change-in-production-32b"
+    )
     DEBUG: bool = os.getenv("FLASK_DEBUG", "false").lower() == "true"
     CORS_ORIGINS: list[str] = _parse_cors_origins()
     SQLALCHEMY_DATABASE_URI: str = os.getenv("DATABASE_URL") or _default_db_uri()

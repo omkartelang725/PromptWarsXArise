@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Copy, Check, RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useDebounce } from '../hooks/useDebounce';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorState from '../components/ErrorState';
 
 const PLATFORMS = ['WhatsApp', 'Instagram', 'Facebook'];
 const TONES = ['Warm & Friendly', 'Witty & Playful', 'Premium & Minimal', 'Bold & Energetic'];
@@ -19,9 +21,23 @@ export default function ContentPage() {
 
   const [generating, setGenerating] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const [error, setError] = useState('');
   const [current, setCurrent] = useState(null);
   const [history, setHistory] = useState([]);
+  const [historyFilter, setHistoryFilter] = useState('');
+  const debouncedFilter = useDebounce(historyFilter, 200);
   const [copiedKey, setCopiedKey] = useState('');
+
+  const filteredHistory = useMemo(() => {
+    const q = debouncedFilter.trim().toLowerCase();
+    if (!q) return history;
+    return history.filter(
+      (item) =>
+        item.product_name.toLowerCase().includes(q) ||
+        item.platform.toLowerCase().includes(q) ||
+        item.tone.toLowerCase().includes(q),
+    );
+  }, [history, debouncedFilter]);
 
   useEffect(() => {
     if (business) {
@@ -37,7 +53,12 @@ export default function ContentPage() {
   useEffect(() => {
     let mounted = true;
     async function loadHistory() {
+      if (!business) {
+        setLoadingHistory(false);
+        return;
+      }
       setLoadingHistory(true);
+      setError('');
       try {
         const res = await api.get('/content');
         if (mounted) {
@@ -45,8 +66,11 @@ export default function ContentPage() {
           setHistory(items);
           if (items.length > 0) setCurrent(items[0]);
         }
-      } catch {
-        setHistory([]);
+      } catch (err) {
+        if (mounted) {
+          setHistory([]);
+          setError(err.message || 'Could not load content history.');
+        }
       } finally {
         if (mounted) setLoadingHistory(false);
       }
@@ -55,7 +79,7 @@ export default function ContentPage() {
     return () => {
       mounted = false;
     };
-  }, [business?.id]);
+  }, [business]);
 
   const handleGenerate = async (nextSeed = seed) => {
     const targetProduct = productName || business?.products?.[0]?.name || business?.name || 'Special Item';
@@ -90,16 +114,26 @@ export default function ContentPage() {
 
   const products = business?.products || [];
 
+  if (!business) {
+    return (
+      <ErrorState
+        title="AI Content Generator unavailable"
+        message="Click Try Demo or sign in to generate social media captions and promotional content."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="pb-4 border-b border-rule">
-        <h2 className="font-display text-2xl font-bold text-ink">
-          Write <span className="marker-hl">ready-to-send</span> shop posts
-        </h2>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+          AI Content <span className="marker-hl">Generator</span>
+        </h1>
         <p className="text-sm text-muted mt-1">
           Pick an item from your menu, choose where you are posting, and copy a draft.
         </p>
       </div>
+      {error && <ErrorState title="Could not load saved drafts" message={error} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-5">
@@ -183,19 +217,32 @@ export default function ContentPage() {
                 disabled={generating}
                 title="Regenerate"
                 className="btn-secondary px-3"
+                aria-label="Regenerate variation"
               >
-                <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} aria-hidden="true" />
               </button>
             </div>
           </div>
 
           {history.length > 0 && (
-            <div className="card-surface p-4">
-              <p className="label-caps mb-2.5">Recent Drafts</p>
+            <div className="card-surface p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="history-search" className="label-caps">Recent Drafts</label>
+                <span className="text-[11px] font-mono text-muted">{filteredHistory.length}</span>
+              </div>
+              <input
+                id="history-search"
+                type="search"
+                value={historyFilter}
+                onChange={(e) => setHistoryFilter(e.target.value)}
+                placeholder="Filter by item or channel..."
+                className="input-field py-1.5 text-xs"
+              />
               <div className="divide-y divide-rule max-h-56 overflow-y-auto">
-                {history.slice(0, 6).map((item) => (
+                {filteredHistory.slice(0, 6).map((item) => (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => setCurrent(item)}
                     className={`w-full text-left py-2.5 px-2 transition ${current?.id === item.id ? 'bg-ledger font-semibold' : 'hover:bg-paper'
                       }`}
@@ -211,7 +258,7 @@ export default function ContentPage() {
           )}
         </div>
 
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8" aria-live="polite">
           {loadingHistory || generating ? (
             <div className="card-surface p-8">
               <LoadingSpinner label={generating ? 'Drafting captions...' : 'Loading drafts...'} />

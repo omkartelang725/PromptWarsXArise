@@ -244,11 +244,11 @@ export default function BusinessModelPage({ standalone = false, onNavigate }) {
         <table className="w-full text-left border-collapse min-w-[680px]">
           <thead>
             <tr className="border-b border-rule text-[11px] font-bold uppercase tracking-wider text-muted bg-paper/60">
-              <th className="py-3 px-6">Option</th>
-              <th className="py-3 px-4">Price</th>
-              <th className="py-3 px-4">Ease of Use</th>
-              <th className="py-3 px-4">AI Features</th>
-              <th className="py-3 px-6">Local-Business Fit</th>
+              <th scope="col" className="py-3 px-6">Option</th>
+              <th scope="col" className="py-3 px-4">Price</th>
+              <th scope="col" className="py-3 px-4">Ease of Use</th>
+              <th scope="col" className="py-3 px-4">AI Features</th>
+              <th scope="col" className="py-3 px-6">Local-Business Fit</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-rule text-sm">

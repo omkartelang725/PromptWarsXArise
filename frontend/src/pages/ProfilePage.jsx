@@ -305,16 +305,18 @@ export default function ProfilePage() {
                         <button
                           type="button"
                           onClick={() => saveEdit(p.id)}
+                          aria-label={`Save ${p.name}`}
                           className="p-1.5 rounded-[4px] border border-forest text-forest hover:bg-forest-soft"
                         >
-                          <Check className="w-4 h-4" />
+                          <Check className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
+                          aria-label={`Cancel editing ${p.name}`}
                           className="p-1.5 rounded-[4px] border border-rule text-muted hover:text-ink"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -333,18 +335,22 @@ export default function ProfilePage() {
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
+                          type="button"
                           onClick={() => startEdit(p)}
+                          aria-label={`Edit ${p.name}`}
                           className="p-1.5 rounded-[4px] text-muted hover:text-ink hover:bg-ledger"
                           title="Edit item"
                         >
-                          <Edit2 className="w-4 h-4" />
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => deleteProduct(p.id)}
+                          aria-label={`Delete ${p.name}`}
                           className="p-1.5 rounded-[4px] text-muted hover:text-[#991B1B] hover:bg-[#FEF2F2]"
                           title="Delete item"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     </>

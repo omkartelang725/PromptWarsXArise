@@ -574,6 +574,89 @@ class MarketMateAPITestCase(unittest.TestCase):
 
         self.assertIn(429, statuses)
 
+    def test_ai_retry_malformed_json_and_retail_fallback(self) -> None:
+        import urllib.error
+
+        self.app.config["GEMINI_API_KEY"] = "fake-gemini-key-for-retry-test"
+        reg = self._register("retail@shop.in", biz="Retail Boutique").get_json()
+        headers = {"Authorization": f"Bearer {reg['token']}"}
+
+        # Update business_type to Retail Shop to test retail fallback branch
+        self.client.put(
+            "/api/business/profile",
+            json={"business_type": "Retail Shop", "brand_tone": "Bold & Energetic"},
+            headers=headers,
+        )
+
+        # Simulate transient 503 then malformed JSON -> triggers retry + smart_fallback
+        http_err = urllib.error.HTTPError(
+            url="https://example.com", code=503, msg="Unavailable", hdrs=None, fp=None
+        )
+        bad_json_resp = _FakeHTTPResponse(
+            {"candidates": [{"content": {"parts": [{"text": "not valid json"}]}}]}
+        )
+        with patch(
+            "services.ai_service.urllib.request.urlopen",
+            side_effect=[http_err, bad_json_resp],
+        ):
+            res = self.client.post(
+                "/api/content/generate",
+                json={"product_name": "Silk Scarf", "platform": "Facebook", "variation_seed": 1},
+                headers=headers,
+            )
+            self.assertEqual(res.status_code, 201)
+            self.assertEqual(res.get_json()["content"]["ai_mode"], "smart_fallback")
+
+        # Retail segments fallback sums to 100
+        self.app.config["GEMINI_API_KEY"] = ""
+        seg_res = self.client.post("/api/segments/generate", json={}, headers=headers)
+        self.assertEqual(seg_res.status_code, 201)
+        self.assertEqual(sum(s["size_percent"] for s in seg_res.get_json()["segments"]), 100)
+
+    def test_validation_and_error_handlers(self) -> None:
+        reg = self._register("edge@shop.in", biz="Edge Shop").get_json()
+        headers = {"Authorization": f"Bearer {reg['token']}"}
+
+        # Non-dict JSON body rejected cleanly
+        bad_body = self.client.post(
+            "/api/business/products",
+            data=json.dumps(["not", "an", "object"]),
+            content_type="application/json",
+            headers=headers,
+        )
+        self.assertEqual(bad_body.status_code, 400)
+
+        # Missing product 404 and invalid campaign update
+        self.assertEqual(
+            self.client.put(
+                "/api/business/products/99999", json={"price": 10}, headers=headers
+            ).status_code,
+            404,
+        )
+        camp = self.client.post(
+            "/api/campaigns",
+            json={"title": "Edge Camp", "product_name": "Mango Cake", "plan": []},
+            headers=headers,
+        ).get_json()["campaign"]
+        upd_plan = self.client.patch(
+            f"/api/campaigns/{camp['id']}",
+            json={
+                "title": "Renamed",
+                "plan": [{"day": 1, "channel": "WhatsApp", "post_idea": "Hi", "timing": "9 AM"}],
+            },
+            headers=headers,
+        )
+        self.assertEqual(upd_plan.status_code, 200)
+        self.assertEqual(upd_plan.get_json()["campaign"]["title"], "Renamed")
+
+        del_camp = self.client.delete(f"/api/campaigns/{camp['id']}", headers=headers)
+        self.assertEqual(del_camp.status_code, 200)
+
+        # Flask 404 error handler
+        not_found = self.client.get("/api/does-not-exist")
+        self.assertEqual(not_found.status_code, 404)
+        self.assertIn("error", not_found.get_json())
+
 
 if __name__ == "__main__":
     unittest.main()

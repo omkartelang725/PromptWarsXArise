@@ -93,9 +93,9 @@ function AnalyticsCharts({ dailyTrend, channelShare, barData }) {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-rule text-[11px] uppercase">
-                    <th className="py-1.5 pr-3">Day</th>
-                    <th className="py-1.5 px-3">Reach</th>
-                    <th className="py-1.5 pl-3">Revenue</th>
+                    <th scope="col" className="py-1.5 pr-3">Day</th>
+                    <th scope="col" className="py-1.5 px-3">Reach</th>
+                    <th scope="col" className="py-1.5 pl-3">Revenue</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-rule font-mono">

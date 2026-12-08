@@ -5,7 +5,7 @@
 **An AI-powered marketing desk for small shops, cafés, and home businesses — powered by Google Gemini with automatic local fallback.**
 
 [![CI](https://github.com/omkartelang725/PromptWarsXArise/actions/workflows/ci.yml/badge.svg)](https://github.com/omkartelang725/PromptWarsXArise/actions/workflows/ci.yml)
-![Backend Coverage](https://img.shields.io/badge/backend%20coverage-91%25-14532D)
+![Backend Coverage](https://img.shields.io/badge/backend%20coverage-93%25-14532D)
 ![Tests](https://img.shields.io/badge/tests-passing-14532D)
 ![Security](https://img.shields.io/badge/security-hardened-14532D)
 ![Stack](https://img.shields.io/badge/stack-React%20%2B%20Flask%20%2B%20Gemini-D97706)
